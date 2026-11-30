@@ -88,15 +88,6 @@ class _LeadInvigilatorDashboardViewState
     _loadMyAssignedZones();
   }
 
-  Future<void> _openAnswerScriptCollection({String examId = 'exam001'}) async {
-    await Navigator.pushNamed(
-      context,
-      AppRouter.answerScriptCollection,
-      arguments: {'user': widget.viewModel.user, 'examId': examId},
-    );
-    _loadMyAssignedZones();
-  }
-
   Future<void> _handleLogout() async {
     final success = await widget.viewModel.signOut();
     if (!mounted) return;
@@ -329,7 +320,7 @@ class _LeadInvigilatorDashboardViewState
                               else
                                 ..._myAssignments.map(
                                   (zone) => InkWell(
-                                    onTap: () => _openAnswerScriptCollection(
+                                    onTap: () => _openCollectionAssignment(
                                       examId: zone.examId,
                                     ),
                                     child: Padding(
@@ -353,7 +344,7 @@ class _LeadInvigilatorDashboardViewState
                                                 ),
                                               ),
                                               Text(
-                                                'Your zone (${(zone.seatEnd - zone.seatStart) + 1} seats) • Tap to collect scripts',
+                                                'Your zone (${(zone.seatEnd - zone.seatStart) + 1} seats) • Tap to manage hall',
                                                 style: const TextStyle(
                                                   fontSize: 11,
                                                   color: Color(0xFF374151),

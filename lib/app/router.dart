@@ -4,7 +4,6 @@ import '../core/models/staff_user.dart';
 import '../features/authentication/views/auth_gate_view.dart';
 import '../features/authentication/views/forgot_password_view.dart';
 import '../features/authentication/views/login_view.dart';
-import '../features/answer_script_collection/views/answer_script_collection_view.dart';
 import '../features/collection_assignment/models/collection_area_assignment.dart';
 import '../features/collection_assignment/viewmodels/collection_assignment_viewmodel.dart';
 import '../features/collection_assignment/views/assign_area_view.dart';
@@ -28,7 +27,6 @@ class AppRouter {
   static const String collectionAssignment = '/collection-assignment';
   static const String assignArea = '/assign-area';
   static const String editAssignment = '/edit-assignment';
-  static const String answerScriptCollection = '/answer-script-collection';
 
   static Route<dynamic> generateRoute(RouteSettings settings) {
     switch (settings.name) {
@@ -92,15 +90,6 @@ class AppRouter {
           builder: (_) => EditAssignmentView(
             viewModel: args['viewModel'] as CollectionAssignmentViewModel,
             assignment: args['assignment'] as CollectionAreaAssignment,
-          ),
-        );
-      case answerScriptCollection:
-        final args = settings.arguments as Map<String, dynamic>;
-        return MaterialPageRoute(
-          builder: (_) => AnswerScriptCollectionView(
-            user: args['user'] as StaffUser,
-            examId: (args['examId'] as String?) ?? 'exam001',
-            viewModel: dependency(),
           ),
         );
       default:

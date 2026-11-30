@@ -51,7 +51,7 @@ class _AdminDashboardViewState extends State<AdminDashboardView> {
   void _openCollectionOverview({String examId = 'exam001'}) {
     Navigator.pushNamed(
       context,
-      AppRouter.collectionAssignment,
+      AppRouter.answerScriptCollection,
       arguments: {'user': widget.viewModel.user, 'examId': examId},
     );
   }

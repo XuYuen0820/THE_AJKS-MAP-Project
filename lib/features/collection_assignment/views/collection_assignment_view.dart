@@ -281,9 +281,9 @@ class _CollectionAssignmentViewState extends State<CollectionAssignmentView> {
         final int aisleAfterRow = (rowsPerCol * 0.625).round() - 1;
 
         final String sectionHeaderText;
-        if (isMyZoneMode && vm.myAssignments.isNotEmpty) {
+        if (isMyZoneMode && vm.activeZoneAssignments.isNotEmpty) {
           sectionHeaderText =
-              'Assigned Zone (${vm.myAssignments.map((z) => z.formattedRange).join(', ')})';
+              'Assigned Zone (${vm.activeZoneAssignments.map((z) => z.formattedRange).join(', ')})';
         } else if (vm.selectedSection == 'ALL') {
           sectionHeaderText = 'Section ${exam?.section ?? '5, 6'}';
         } else {
@@ -542,7 +542,7 @@ class _CollectionAssignmentViewState extends State<CollectionAssignmentView> {
 
                               // Empty state if Lead Invigilator taps ASSIGNED ZONE with no seats assigned to them yet
                               if (vm.selectedSection == 'MY_ZONE' &&
-                                  vm.myAssignments.isEmpty) ...[
+                                  vm.activeZoneAssignments.isEmpty) ...[
                                 Container(
                                   width: double.infinity,
                                   padding: const EdgeInsets.all(16),
@@ -565,7 +565,7 @@ class _CollectionAssignmentViewState extends State<CollectionAssignmentView> {
                               // Seat Grid Container
                               if ((vm.isSupervisor &&
                                       vm.selectedSection != 'MY_ZONE') ||
-                                  vm.myAssignments.isNotEmpty) ...[
+                                  vm.activeZoneAssignments.isNotEmpty) ...[
                                 Container(
                                   width: double.infinity,
                                   padding: const EdgeInsets.all(14),
@@ -660,14 +660,14 @@ class _CollectionAssignmentViewState extends State<CollectionAssignmentView> {
                                                       seatNum,
                                                     );
 
-                                                // Hide seats outside user's assigned zones when in ASSIGNED ZONE or Invigilator mode
+                                                // Hide seats outside active zone(s) when in ASSIGNED ZONE or Invigilator mode
                                                 if (isMyZoneMode &&
-                                                    (assignment == null ||
-                                                        assignment
-                                                                .collectorStaffId !=
-                                                            vm
-                                                                .currentUser
-                                                                .staffId)) {
+                                                    !vm.activeZoneAssignments
+                                                        .any(
+                                                          (z) => z.containsSeat(
+                                                            seatNum,
+                                                          ),
+                                                        )) {
                                                   return const Expanded(
                                                     child: SizedBox(),
                                                   );
@@ -683,7 +683,16 @@ class _CollectionAssignmentViewState extends State<CollectionAssignmentView> {
                                                   0xFFE5E7EB,
                                                 );
 
-                                                if (assignment != null) {
+                                                if (isMyZoneMode &&
+                                                    student != null &&
+                                                    student.scriptCollected) {
+                                                  avatarFill = const Color(
+                                                    0xFF4ADE80,
+                                                  );
+                                                  badgeFill = const Color(
+                                                    0xFF4ADE80,
+                                                  );
+                                                } else if (assignment != null) {
                                                   final cIdx = vm
                                                       .getAssignmentColorIndex(
                                                         assignment,
@@ -741,6 +750,20 @@ class _CollectionAssignmentViewState extends State<CollectionAssignmentView> {
                                                               width: 1.3,
                                                             ),
                                                           ),
+                                                          child:
+                                                              (isMyZoneMode &&
+                                                                  student !=
+                                                                      null &&
+                                                                  student
+                                                                      .scriptCollected)
+                                                              ? const Icon(
+                                                                  Icons.check,
+                                                                  size: 12,
+                                                                  color: Color(
+                                                                    0xFF064E3B,
+                                                                  ),
+                                                                )
+                                                              : null,
                                                         ),
                                                         const SizedBox(
                                                           height: 2,

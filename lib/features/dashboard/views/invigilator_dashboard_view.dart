@@ -77,7 +77,7 @@ class _InvigilatorDashboardViewState extends State<InvigilatorDashboardView> {
   Future<void> _openMyCollectionArea({String examId = 'exam001'}) async {
     await Navigator.pushNamed(
       context,
-      AppRouter.collectionAssignment,
+      AppRouter.answerScriptCollection,
       arguments: {'user': widget.viewModel.user, 'examId': examId},
     );
     _loadMyAssignedZones();

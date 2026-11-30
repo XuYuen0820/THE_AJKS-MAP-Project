@@ -36,6 +36,17 @@ class CollectionAssignmentViewModel extends ChangeNotifier {
         .toList();
   }
 
+  /// Active zone(s) shown in ASSIGNED ZONE mode:
+  /// Supervisors can tap any collector chip to inspect that invigilator's zone.
+  List<CollectionAreaAssignment> get activeZoneAssignments {
+    if (isSupervisor &&
+        selectedSection == 'MY_ZONE' &&
+        selectedAssignment != null) {
+      return [selectedAssignment!];
+    }
+    return myAssignments;
+  }
+
   /// Extracts available sections (e.g. ['5', '6']) from examInfo and students
   List<String> get availableSections {
     final set = <String>{};
@@ -55,22 +66,21 @@ class CollectionAssignmentViewModel extends ChangeNotifier {
   /// Students filtered by role and active section/zone tab
   List<SeatStudent> get filteredStudents {
     if (!isSupervisor || selectedSection == 'MY_ZONE') {
-      if (myAssignments.isEmpty) return [];
+      final zones = activeZoneAssignments;
+      if (zones.isEmpty) return [];
       return students
-          .where((s) => myAssignments.any((a) => a.containsSeat(s.seatNumber)))
+          .where((s) => zones.any((a) => a.containsSeat(s.seatNumber)))
           .toList();
     }
     if (selectedSection == 'ALL') return students;
     return students.where((s) => s.section.trim() == selectedSection).toList();
   }
 
-  /// Seat range bounds: Supervisors see full hall/section or their own zone when MY_ZONE is tapped
+  /// Seat range bounds: Supervisors see full hall/section or the selected zone when MY_ZONE is tapped
   int get displaySeatStart {
-    if ((!isSupervisor || selectedSection == 'MY_ZONE') &&
-        myAssignments.isNotEmpty) {
-      return myAssignments
-          .map((a) => a.seatStart)
-          .reduce((a, b) => a < b ? a : b);
+    final zones = activeZoneAssignments;
+    if ((!isSupervisor || selectedSection == 'MY_ZONE') && zones.isNotEmpty) {
+      return zones.map((a) => a.seatStart).reduce((a, b) => a < b ? a : b);
     }
     if (selectedSection != 'ALL' && filteredStudents.isNotEmpty) {
       return filteredStudents
@@ -81,11 +91,9 @@ class CollectionAssignmentViewModel extends ChangeNotifier {
   }
 
   int get displaySeatEnd {
-    if ((!isSupervisor || selectedSection == 'MY_ZONE') &&
-        myAssignments.isNotEmpty) {
-      return myAssignments
-          .map((a) => a.seatEnd)
-          .reduce((a, b) => a > b ? a : b);
+    final zones = activeZoneAssignments;
+    if ((!isSupervisor || selectedSection == 'MY_ZONE') && zones.isNotEmpty) {
+      return zones.map((a) => a.seatEnd).reduce((a, b) => a > b ? a : b);
     }
     if (selectedSection != 'ALL' && filteredStudents.isNotEmpty) {
       return filteredStudents

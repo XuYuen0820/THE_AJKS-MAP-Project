@@ -7,6 +7,9 @@ import '../features/authentication/viewmodels/forgot_password_viewmodel.dart';
 import '../features/authentication/viewmodels/login_viewmodel.dart';
 import '../features/collection_assignment/services/collection_assignment_service.dart';
 import '../features/collection_assignment/services/firebase_collection_assignment_service.dart';
+import '../features/answer_script_collection/services/answer_script_collection_service.dart';
+import '../features/answer_script_collection/services/firebase_answer_script_collection_service.dart';
+import '../features/answer_script_collection/viewmodels/answer_script_collection_viewmodel.dart';
 import '../features/collection_assignment/viewmodels/collection_assignment_viewmodel.dart';
 import '../features/dashboard/viewmodels/dashboard_viewmodel.dart';
 import '../features/profile/services/firebase_profile_service.dart';
@@ -23,6 +26,9 @@ void init() {
   );
   dependency.registerLazySingleton<CollectionAssignmentService>(
     () => FirebaseCollectionAssignmentService(),
+  );
+  dependency.registerLazySingleton<AnswerScriptCollectionService>(
+    () => FirebaseAnswerScriptCollectionService(),
   );
 
   // 2. ViewModels
@@ -50,6 +56,11 @@ void init() {
   dependency.registerFactory<CollectionAssignmentViewModel>(
     () => CollectionAssignmentViewModel(
       dependency<CollectionAssignmentService>(),
+    ),
+  );
+  dependency.registerFactory<AnswerScriptCollectionViewModel>(
+    () => AnswerScriptCollectionViewModel(
+      dependency<AnswerScriptCollectionService>(),
     ),
   );
 }

@@ -447,8 +447,19 @@ class _CollectionAssignmentViewState extends State<CollectionAssignmentView> {
                                         icon: Icons.person_pin_circle_rounded,
                                         isSelected:
                                             vm.selectedSection == 'MY_ZONE',
-                                        onTap: () =>
-                                            vm.setSectionFilter('MY_ZONE'),
+                                        onTap: () async {
+                                          await Navigator.pushNamed(
+                                            context,
+                                            AppRouter.answerScriptCollection,
+                                            arguments: {
+                                              'user': widget.user,
+                                              'examId': widget.examId,
+                                            },
+                                          );
+                                          if (mounted) {
+                                            widget.viewModel.loadData();
+                                          }
+                                        },
                                       ),
                                     ],
                                   ),

@@ -103,7 +103,23 @@ class FirebaseAuthService implements AuthService {
       'lastLoginAt': DateTime.now().toIso8601String(),
     });
 
-    return StaffUser.fromMap(doc.data(), doc.id);
+    final staff = StaffUser.fromMap(doc.data(), doc.id);
+
+    // Sync UID -> staffId mapping for Firestore Security Rules verification.
+    final uid = _auth.currentUser?.uid;
+    if (uid != null && uid.isNotEmpty) {
+      try {
+        await _firestore.collection('staff_auth').doc(uid).set({
+          'staffId': staff.staffId,
+          'accountDocId': doc.id,
+          'email': staff.email,
+        }, SetOptions(merge: true));
+      } catch (_) {
+        // Non-blocking fallback if rules are not yet deployed.
+      }
+    }
+
+    return staff;
   }
 
   @override

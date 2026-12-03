@@ -8,6 +8,7 @@ import '../../../core/widgets/dashboard_action_item.dart';
 import '../../../core/widgets/exora_logo.dart';
 import '../../collection_assignment/models/collection_area_assignment.dart';
 import '../../collection_assignment/services/collection_assignment_service.dart';
+import '../../hall_chat/widgets/exam_hall_overview_section.dart';
 import '../viewmodels/dashboard_viewmodel.dart';
 import 'dashboard_profile_card.dart';
 
@@ -30,6 +31,7 @@ class _LeadInvigilatorDashboardViewState
     extends State<LeadInvigilatorDashboardView> {
   List<CollectionAreaAssignment> _myAssignments = [];
   bool _loadingAssignments = false;
+  int _examRefreshToken = 0;
 
   @override
   void initState() {
@@ -64,7 +66,12 @@ class _LeadInvigilatorDashboardViewState
     } catch (_) {
       // Handle offline state gracefully
     } finally {
-      if (mounted) setState(() => _loadingAssignments = false);
+      if (mounted) {
+        setState(() {
+          _loadingAssignments = false;
+          _examRefreshToken++;
+        });
+      }
     }
   }
 
@@ -408,17 +415,18 @@ class _LeadInvigilatorDashboardViewState
                           ],
                         ),
                         const SizedBox(height: 14),
-                        _LeadExamCard(
-                          status: 'Ongoing',
-                          courseCode: 'SECJ3553',
-                          courseTitle: 'ARTIFICIAL INTELLIGENCE - 5, 6',
-                          dateTime: '25 November 2026 | 9:00 AM - 12:00 PM',
-                          venue: 'Dewan Sultan Iskandar (DSI)',
-                          assignedRangeText: _myAssignments.isNotEmpty
-                              ? 'My Zone: ${_myAssignments.map((z) => z.formattedRange).join(', ')}'
-                              : 'Manage Zones >',
-                          onTap: () =>
-                              _openCollectionAssignment(examId: 'exam001'),
+                        ExamHallOverviewSection(
+                          currentUser: user,
+                          refreshToken: _examRefreshToken,
+                          assignedRangeTextBuilder: (exam) {
+                            final zones = _myAssignments
+                                .where((z) => z.examId == exam.examId)
+                                .toList();
+                            if (zones.isEmpty) return 'Manage Zones >';
+                            return 'My Zone: ${zones.map((z) => z.formattedRange).join(', ')}';
+                          },
+                          onExamTap: (exam) =>
+                              _openCollectionAssignment(examId: exam.examId),
                         ),
                         const SizedBox(height: 20),
                         Center(
@@ -443,113 +451,6 @@ class _LeadInvigilatorDashboardViewState
           ),
         );
       },
-    );
-  }
-}
-
-class _LeadExamCard extends StatelessWidget {
-  final String status;
-  final String courseCode;
-  final String courseTitle;
-  final String dateTime;
-  final String venue;
-  final String assignedRangeText;
-  final VoidCallback onTap;
-
-  const _LeadExamCard({
-    required this.status,
-    required this.courseCode,
-    required this.courseTitle,
-    required this.dateTime,
-    required this.venue,
-    required this.assignedRangeText,
-    required this.onTap,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      width: double.infinity,
-      margin: const EdgeInsets.only(bottom: 12),
-      decoration: BoxDecoration(
-        color: Colors.white.withValues(alpha: 0.95),
-        borderRadius: BorderRadius.circular(14),
-      ),
-      child: InkWell(
-        onTap: onTap,
-        borderRadius: BorderRadius.circular(14),
-        child: Padding(
-          padding: const EdgeInsets.all(14),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  Container(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 12,
-                      vertical: 3,
-                    ),
-                    decoration: BoxDecoration(
-                      color: const Color(0xFF1D4ED8),
-                      borderRadius: BorderRadius.circular(12),
-                    ),
-                    child: Text(
-                      status,
-                      style: const TextStyle(
-                        fontSize: 11,
-                        fontWeight: FontWeight.bold,
-                        color: Colors.white,
-                      ),
-                    ),
-                  ),
-                  Text(
-                    assignedRangeText,
-                    style: const TextStyle(
-                      fontSize: 11,
-                      fontWeight: FontWeight.bold,
-                      color: AppColors.primaryBlue,
-                    ),
-                  ),
-                ],
-              ),
-              const SizedBox(height: 8),
-              Text(
-                courseCode,
-                style: const TextStyle(
-                  fontSize: 12,
-                  fontWeight: FontWeight.bold,
-                  color: AppColors.textHeadline,
-                ),
-              ),
-              Text(
-                courseTitle,
-                style: const TextStyle(
-                  fontSize: 13,
-                  fontWeight: FontWeight.bold,
-                  color: AppColors.textHeadline,
-                ),
-              ),
-              const SizedBox(height: 6),
-              Text(
-                dateTime,
-                style: const TextStyle(
-                  fontSize: 11,
-                  color: AppColors.textMuted,
-                ),
-              ),
-              Text(
-                venue,
-                style: const TextStyle(
-                  fontSize: 11,
-                  color: AppColors.textMuted,
-                ),
-              ),
-            ],
-          ),
-        ),
-      ),
     );
   }
 }

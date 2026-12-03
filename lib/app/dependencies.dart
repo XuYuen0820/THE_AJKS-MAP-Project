@@ -12,6 +12,9 @@ import '../features/answer_script_collection/services/firebase_answer_script_col
 import '../features/answer_script_collection/viewmodels/answer_script_collection_viewmodel.dart';
 import '../features/collection_assignment/viewmodels/collection_assignment_viewmodel.dart';
 import '../features/dashboard/viewmodels/dashboard_viewmodel.dart';
+import '../features/hall_chat/services/firebase_hall_chat_service.dart';
+import '../features/hall_chat/services/hall_chat_service.dart';
+import '../features/hall_chat/viewmodels/hall_chat_viewmodel.dart';
 import '../features/profile/services/firebase_profile_service.dart';
 import '../features/profile/services/profile_service.dart';
 import '../features/profile/viewmodels/profile_viewmodel.dart';
@@ -29,6 +32,9 @@ void init() {
   );
   dependency.registerLazySingleton<AnswerScriptCollectionService>(
     () => FirebaseAnswerScriptCollectionService(),
+  );
+  dependency.registerLazySingleton<HallChatService>(
+    () => FirebaseHallChatService(),
   );
 
   // 2. ViewModels
@@ -62,5 +68,8 @@ void init() {
     () => AnswerScriptCollectionViewModel(
       dependency<AnswerScriptCollectionService>(),
     ),
+  );
+  dependency.registerFactory<HallChatViewModel>(
+    () => HallChatViewModel(dependency<HallChatService>()),
   );
 }

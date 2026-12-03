@@ -4,8 +4,8 @@ import '../../../app/router.dart';
 import '../../../core/models/staff_user.dart';
 import '../../../core/utils/app_colors.dart';
 import '../../../core/widgets/dashboard_action_item.dart';
-import '../../../core/widgets/exam_card.dart';
 import '../../../core/widgets/exora_logo.dart';
+import '../../hall_chat/widgets/exam_hall_overview_section.dart';
 import '../viewmodels/dashboard_viewmodel.dart';
 import 'dashboard_profile_card.dart';
 
@@ -215,29 +215,11 @@ class _AdminDashboardViewState extends State<AdminDashboardView> {
                             ),
                           ),
                           const SizedBox(height: 14),
-                          ExamCard(
-                            courseCode: 'SECJ 3553',
-                            courseTitle: 'ARTIFICIAL INTELLIGENCE',
-                            date: '25 November 2026',
-                            venue: 'Dewan Sultan Iskandar',
-                            onTap: () =>
-                                _openCollectionOverview(examId: 'exam001'),
-                          ),
-                          ExamCard(
-                            courseCode: 'SECJ 3623',
-                            courseTitle: 'MOBILE APPLICATION DEVELOPMENT',
-                            date: '28 November 2026',
-                            venue: 'Dewan Sultan Iskandar',
-                            onTap: () =>
-                                _openCollectionOverview(examId: 'exam001'),
-                          ),
-                          ExamCard(
-                            courseCode: 'SECV 3104',
-                            courseTitle: 'APPLICATION DEVELOPMENT',
-                            date: '5 October 2026',
-                            venue: 'MPK 1, N28A',
-                            onTap: () =>
-                                _openCollectionOverview(examId: 'exam001'),
+                          ExamHallOverviewSection(
+                            currentUser: user,
+                            showAllExams: true,
+                            onExamTap: (exam) =>
+                                _openCollectionOverview(examId: exam.examId),
                           ),
                           const SizedBox(height: 24),
                           Center(

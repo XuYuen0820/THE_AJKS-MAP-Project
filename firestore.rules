@@ -2,20 +2,69 @@ rules_version = '2';
 
 service cloud.firestore {
   match /databases/{database}/documents {
-    match /account/{accountId} {
-      
-      allow read: if request.auth != null;
+    function isSignedIn() {
+      return request.auth != null;
+    }
 
-      
-      allow update: if request.auth != null
+    function currentStaffId() {
+      return get(/databases/$(database)/documents/staff_auth/$(request.auth.uid)).data.staffId;
+    }
+
+    function isAssignedToExam(examId) {
+      let examData = get(/databases/$(database)/documents/exams/$(examId)).data;
+      return isSignedIn()
+        && exists(/databases/$(database)/documents/staff_auth/$(request.auth.uid))
+        && currentStaffId() in examData.assignedStaffIDs;
+    }
+
+    match /account/{accountId} {
+      allow read: if isSignedIn();
+
+      allow update: if isSignedIn()
         && request.auth.token.email == resource.data.email
         && request.resource.data.diff(resource.data).affectedKeys()
           .hasOnly(['lastLoginAt', 'avatarBase64']);
     }
 
+    // Verified UID -> staffId mapping linked to the signed-in user's account email
+    match /staff_auth/{uid} {
+      allow read: if isSignedIn() && request.auth.uid == uid;
+
+      allow create, update: if isSignedIn()
+        && request.auth.uid == uid
+        && request.resource.data.keys().hasOnly(['staffId', 'accountDocId', 'email'])
+        && get(/databases/$(database)/documents/account/$(request.resource.data.accountDocId)).data.email == request.auth.token.email
+        && request.resource.data.staffId == get(/databases/$(database)/documents/account/$(request.resource.data.accountDocId)).data.get('staffId', request.resource.data.accountDocId);
+    }
+
     match /assignments/{assignmentId} {
-      
-      allow read, create, delete: if request.auth != null;
+      allow read, create, delete: if isSignedIn();
+    }
+
+    match /exams/{examId} {
+      allow read: if isSignedIn();
+
+      match /messages/{messageId} {
+        allow read: if isAssignedToExam(examId);
+
+        allow create: if isAssignedToExam(examId)
+          && request.resource.data.senderId == currentStaffId()
+          && request.resource.data.text is string
+          && request.resource.data.text.size() > 0
+          && request.resource.data.isEdited == false;
+
+        allow update: if isAssignedToExam(examId)
+          && resource.data.senderId == currentStaffId()
+          && request.resource.data.senderId == resource.data.senderId
+          && request.resource.data.diff(resource.data).affectedKeys()
+            .hasOnly(['text', 'isEdited', 'updatedAt'])
+          && request.resource.data.text is string
+          && request.resource.data.text.size() > 0
+          && request.resource.data.isEdited == true;
+
+        allow delete: if isAssignedToExam(examId)
+          && resource.data.senderId == currentStaffId();
+      }
     }
   }
 }

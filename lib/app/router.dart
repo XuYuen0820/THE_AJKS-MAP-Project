@@ -13,6 +13,7 @@ import '../features/collection_assignment/views/edit_assignment_view.dart';
 import '../features/dashboard/views/admin_dashboard_view.dart';
 import '../features/dashboard/views/invigilator_dashboard_view.dart';
 import '../features/dashboard/views/lead_invigilator_dashboard_view.dart';
+import '../features/hall_chat/views/hall_chat_view.dart';
 import '../features/profile/views/edit_profile_view.dart';
 import '../features/profile/views/profile_view.dart';
 import 'dependencies.dart';
@@ -29,6 +30,7 @@ class AppRouter {
   static const String assignArea = '/assign-area';
   static const String editAssignment = '/edit-assignment';
   static const String answerScriptCollection = '/answer-script-collection';
+  static const String hallChat = '/hall-chat';
 
   static Route<dynamic> generateRoute(RouteSettings settings) {
     switch (settings.name) {
@@ -100,6 +102,16 @@ class AppRouter {
           builder: (_) => AnswerScriptCollectionView(
             user: args['user'] as StaffUser,
             examId: (args['examId'] as String?) ?? 'exam001',
+            viewModel: dependency(),
+          ),
+        );
+      case hallChat:
+        final args = settings.arguments as Map<String, dynamic>;
+        return MaterialPageRoute(
+          builder: (_) => HallChatView(
+            user: args['user'] as StaffUser,
+            examId: (args['examId'] as String?) ?? 'exam001',
+            initialExam: args['exam'] as ExamSessionInfo?,
             viewModel: dependency(),
           ),
         );

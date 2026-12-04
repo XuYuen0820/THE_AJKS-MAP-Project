@@ -10,6 +10,7 @@ import '../features/collection_assignment/viewmodels/collection_assignment_viewm
 import '../features/collection_assignment/views/assign_area_view.dart';
 import '../features/collection_assignment/views/collection_assignment_view.dart';
 import '../features/collection_assignment/views/edit_assignment_view.dart';
+import '../features/attendance_record/views/attendance_record_view.dart';
 import '../features/dashboard/views/admin_dashboard_view.dart';
 import '../features/dashboard/views/invigilator_dashboard_view.dart';
 import '../features/dashboard/views/lead_invigilator_dashboard_view.dart';
@@ -30,7 +31,9 @@ class AppRouter {
   static const String assignArea = '/assign-area';
   static const String editAssignment = '/edit-assignment';
   static const String answerScriptCollection = '/answer-script-collection';
+
   static const String hallChat = '/hall-chat';
+  static const String attendanceRecord = '/attendance-record';
 
   static Route<dynamic> generateRoute(RouteSettings settings) {
     switch (settings.name) {
@@ -105,6 +108,7 @@ class AppRouter {
             viewModel: dependency(),
           ),
         );
+
       case hallChat:
         final args = settings.arguments as Map<String, dynamic>;
         return MaterialPageRoute(
@@ -113,6 +117,17 @@ class AppRouter {
             examId: (args['examId'] as String?) ?? 'exam001',
             initialExam: args['exam'] as ExamSessionInfo?,
             viewModel: dependency(),
+          ),
+      );
+      case attendanceRecord:
+          final args = settings.arguments as Map<String, dynamic>;
+          return MaterialPageRoute(
+            builder: (_) => AttendanceRecordView(
+              user: args['user'] as StaffUser,
+              sessionId: args['sessionId'] as String,
+              sectionId: args['sectionId'] as String,
+              sectionCode: args['sectionCode'] as String,
+              courseCode: args['courseCode'] as String,
           ),
         );
       default:

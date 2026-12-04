@@ -5,7 +5,9 @@ import '../../../core/models/staff_user.dart';
 import '../../../core/utils/app_colors.dart';
 import '../../../core/widgets/dashboard_action_item.dart';
 import '../../../core/widgets/exora_logo.dart';
+
 import '../../hall_chat/widgets/exam_hall_overview_section.dart';
+import '../../attendance_record/viewmodels/attendance_viewmodel.dart'; // Added for enum
 import '../viewmodels/dashboard_viewmodel.dart';
 import 'dashboard_profile_card.dart';
 
@@ -35,17 +37,6 @@ class _AdminDashboardViewState extends State<AdminDashboardView> {
   void dispose() {
     widget.viewModel.dispose();
     super.dispose();
-  }
-
-  void _handleAction(String actionName) {
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text('$actionName selected'),
-        backgroundColor: AppColors.primaryBlue,
-        duration: const Duration(seconds: 2),
-        behavior: SnackBarBehavior.floating,
-      ),
-    );
   }
 
   void _openCollectionOverview({String examId = 'exam001'}) {
@@ -183,8 +174,21 @@ class _AdminDashboardViewState extends State<AdminDashboardView> {
                                     size: 28,
                                   ),
                                   label: 'Attendance\nRecord',
-                                  onTap: () =>
-                                      _handleAction('Attendance Record'),
+                                  onTap: () {
+                                    // Admin gets List Layout by default & read-only
+                                    Navigator.pushNamed(
+                                      context,
+                                      AppRouter.attendanceRecord,
+                                      arguments: {
+                                        'user': widget.user,
+                                        'sessionId': 'exam001',
+                                        'sectionId': '5',
+                                        'sectionCode': '05',
+                                        'courseCode': 'SECJ 3553',
+                                        'initialMode': AttendanceLayoutMode.listLayout,
+                                      },
+                                    );
+                                  },
                                 ),
                               ),
                               Expanded(

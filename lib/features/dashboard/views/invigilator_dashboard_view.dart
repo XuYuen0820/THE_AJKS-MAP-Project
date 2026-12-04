@@ -70,17 +70,6 @@ class _InvigilatorDashboardViewState extends State<InvigilatorDashboardView> {
     }
   }
 
-  void _handleAction(String actionName) {
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text('$actionName selected'),
-        backgroundColor: AppColors.primaryBlue,
-        duration: const Duration(seconds: 2),
-        behavior: SnackBarBehavior.floating,
-      ),
-    );
-  }
-
   Future<void> _openMyCollectionArea({String examId = 'exam001'}) async {
     await Navigator.pushNamed(
       context,
@@ -219,8 +208,11 @@ class _InvigilatorDashboardViewState extends State<InvigilatorDashboardView> {
                                   size: 28,
                                 ),
                                 label: 'QR Scan\nAttendance',
-                                onTap: () =>
-                                    _handleAction('QR Scan Attendance'),
+                                onTap: () {
+                                  ScaffoldMessenger.of(context).showSnackBar(
+                                    const SnackBar(content: Text('QR Scan Coming Soon!')),
+                                  );
+                                },
                               ),
                             ),
                             Expanded(
@@ -231,7 +223,20 @@ class _InvigilatorDashboardViewState extends State<InvigilatorDashboardView> {
                                   size: 28,
                                 ),
                                 label: 'Attendance\nRecord',
-                                onTap: () => _handleAction('Attendance Record'),
+                                onTap: () {
+                                  // THIS IS THE FIX:
+                                  Navigator.pushNamed(
+                                    context,
+                                    AppRouter.attendanceRecord,
+                                    arguments: {
+                                      'user': widget.viewModel.user,
+                                      'sessionId': 'exam001',
+                                      'sectionId': '5',
+                                      'sectionCode': '05',
+                                      'courseCode': 'SECJ 3553',
+                                    },
+                                  );
+                                },
                               ),
                             ),
                             Expanded(
@@ -250,7 +255,7 @@ class _InvigilatorDashboardViewState extends State<InvigilatorDashboardView> {
                         ),
                         const SizedBox(height: 22),
 
-                        // MY ASSIGNED COLLECTION AREA CARD (Placed under the functions)
+                        // MY ASSIGNED COLLECTION AREA CARD
                         Container(
                           width: double.infinity,
                           padding: const EdgeInsets.all(14),
@@ -431,6 +436,115 @@ class _InvigilatorDashboardViewState extends State<InvigilatorDashboardView> {
           ),
         );
       },
+    );
+  }
+}
+
+
+// ignore: unused_element
+class _InvigilatorExamCard extends StatelessWidget {
+  final String status;
+  final String courseCode;
+  final String courseTitle;
+  final String dateTime;
+  final String venue;
+  final String assignedRangeText;
+  final VoidCallback onTap;
+
+  const _InvigilatorExamCard({
+    required this.status,
+    required this.courseCode,
+    required this.courseTitle,
+    required this.dateTime,
+    required this.venue,
+    required this.assignedRangeText,
+    required this.onTap,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      width: double.infinity,
+      margin: const EdgeInsets.only(bottom: 12),
+      decoration: BoxDecoration(
+        color: Colors.white.withValues(alpha: 0.95),
+        borderRadius: BorderRadius.circular(14),
+      ),
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(14),
+        child: Padding(
+          padding: const EdgeInsets.all(14),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 12,
+                      vertical: 3,
+                    ),
+                    decoration: BoxDecoration(
+                      color: const Color(0xFF1D4ED8),
+                      borderRadius: BorderRadius.circular(12),
+                    ),
+                    child: Text(
+                      status,
+                      style: const TextStyle(
+                        fontSize: 11,
+                        fontWeight: FontWeight.bold,
+                        color: Colors.white,
+                      ),
+                    ),
+                  ),
+                  Text(
+                    assignedRangeText,
+                    style: const TextStyle(
+                      fontSize: 11,
+                      fontWeight: FontWeight.bold,
+                      color: AppColors.primaryBlue,
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 8),
+              Text(
+                courseCode,
+                style: const TextStyle(
+                  fontSize: 12,
+                  fontWeight: FontWeight.bold,
+                  color: AppColors.textHeadline,
+                ),
+              ),
+              Text(
+                courseTitle,
+                style: const TextStyle(
+                  fontSize: 13,
+                  fontWeight: FontWeight.bold,
+                  color: AppColors.textHeadline,
+                ),
+              ),
+              const SizedBox(height: 6),
+              Text(
+                dateTime,
+                style: const TextStyle(
+                  fontSize: 11,
+                  color: AppColors.textMuted,
+                ),
+              ),
+              Text(
+                venue,
+                style: const TextStyle(
+                  fontSize: 11,
+                  color: AppColors.textMuted,
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
     );
   }
 }

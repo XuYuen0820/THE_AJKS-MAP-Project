@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 
-/// Reusable action button in dashboard grids (e.g. QR Scanner, Attendance Analysis)[cite: 67].
 class DashboardActionItem extends StatelessWidget {
   final Widget icon;
   final String label;

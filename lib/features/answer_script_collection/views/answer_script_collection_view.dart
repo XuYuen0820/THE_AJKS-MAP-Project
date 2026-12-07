@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../../app/router.dart';
 import '../../../core/models/staff_user.dart';
 import '../../../core/utils/app_colors.dart';
 import '../../../core/widgets/exora_logo.dart';
@@ -49,7 +50,16 @@ class _AnswerScriptCollectionViewState
     );
   }
 
-  /// 5 columns, right-to-left columns, bottom-to-top rows (Figma layout)
+  Future<void> _openZoneAssignment() async {
+    await Navigator.pushNamed(
+      context,
+      AppRouter.collectionAssignment,
+      arguments: {'user': widget.user, 'examId': widget.examId},
+    );
+    if (!mounted) return;
+    await widget.viewModel.loadData();
+  }
+
   int _seatNumberAtGridPosition({
     required int rowFromTop,
     required int colFromLeft,
@@ -78,6 +88,8 @@ class _AnswerScriptCollectionViewState
           final isSaving =
               student != null && vm.isUpdatingStudent(student.docId);
           final seatLabel = 'S${seatNum.toString().padLeft(2, '0')}';
+          final canEditThisSeat =
+              vm.canSubmitScripts && vm.isSeatInMyZone(seatNum);
 
           return Padding(
             padding: const EdgeInsets.fromLTRB(20, 16, 20, 24),
@@ -177,7 +189,7 @@ class _AnswerScriptCollectionViewState
                       ],
                     ),
                   ),
-                  if (vm.canSubmitScripts) ...[
+                  if (canEditThisSeat) ...[
                     const SizedBox(height: 16),
                     if (!isSubmitted)
                       SizedBox(
@@ -293,9 +305,11 @@ class _AnswerScriptCollectionViewState
                       ),
                   ] else ...[
                     const SizedBox(height: 12),
-                    const Text(
-                      'View-only mode: script submission is updated by invigilators.',
-                      style: TextStyle(
+                    Text(
+                      vm.isAdmin
+                          ? 'View-only mode: script submission is updated by invigilators.'
+                          : 'Outside your assigned zone (${vm.myAssignments.isEmpty ? 'None' : vm.assignedRangesLabel}): monitoring view only.',
+                      style: const TextStyle(
                         fontSize: 12,
                         color: AppColors.textMuted,
                       ),
@@ -323,23 +337,27 @@ class _AnswerScriptCollectionViewState
         final exam = vm.examInfo;
         final totalStart = vm.seatStart;
         final totalEnd = vm.seatEnd;
-        final hasSeats = vm.isAdmin
-            ? vm.visibleStudents.isNotEmpty
-            : vm.myAssignments.isNotEmpty;
+        final hasSeats = (!vm.canViewAllSections || vm.isAssignedZoneTab)
+            ? vm.myAssignments.isNotEmpty
+            : vm.visibleStudents.isNotEmpty;
         final spanSeats = !hasSeats
             ? 0
             : ((totalEnd - totalStart) + 1).clamp(1, 300);
         const int numCols = 5;
-        final int rowsPerCol = spanSeats == 0 ? 0 : (spanSeats / numCols).ceil();
+        final int rowsPerCol = spanSeats == 0
+            ? 0
+            : (spanSeats / numCols).ceil();
         final int aisleAfterRow = (rowsPerCol * 0.625).round() - 1;
 
         final String headerTitle;
-        if (vm.isAdmin) {
-          headerTitle = vm.selectedSection == 'ALL'
-              ? 'All Students (Section ${exam?.section ?? '5, 6'})'
-              : 'Section ${vm.selectedSection}';
+        if (!vm.canViewAllSections || vm.isAssignedZoneTab) {
+          headerTitle = vm.myAssignments.isEmpty
+              ? 'Assigned Zone (None)'
+              : 'Assigned Zone (${vm.assignedRangesLabel})';
+        } else if (vm.selectedSection == 'ALL') {
+          headerTitle = 'All Students (Section ${exam?.section ?? '5, 6'})';
         } else {
-          headerTitle = 'Assigned Zone (${vm.assignedRangesLabel})';
+          headerTitle = 'Section ${vm.selectedSection}';
         }
 
         return Scaffold(
@@ -492,8 +510,80 @@ class _AnswerScriptCollectionViewState
                               ),
                               const SizedBox(height: 10),
 
-                              // Section Filter Pills for Admin
-                              if (vm.isAdmin && vm.availableSections.isNotEmpty) ...[
+                              if (vm.isLeadInvigilator) ...[
+                                InkWell(
+                                  onTap: _openZoneAssignment,
+                                  borderRadius: BorderRadius.circular(12),
+                                  child: Container(
+                                    width: double.infinity,
+                                    padding: const EdgeInsets.symmetric(
+                                      horizontal: 14,
+                                      vertical: 11,
+                                    ),
+                                    decoration: BoxDecoration(
+                                      color: const Color(0xFFD9D6FE),
+                                      borderRadius: BorderRadius.circular(12),
+                                      border: Border.all(
+                                        color: Colors.white,
+                                        width: 1.5,
+                                      ),
+                                    ),
+                                    child: Row(
+                                      children: [
+                                        Container(
+                                          padding: const EdgeInsets.all(7),
+                                          decoration: BoxDecoration(
+                                            color: const Color(0xFF4F46E5),
+                                            borderRadius: BorderRadius.circular(
+                                              8,
+                                            ),
+                                          ),
+                                          child: const Icon(
+                                            Icons.grid_view_rounded,
+                                            color: Colors.white,
+                                            size: 18,
+                                          ),
+                                        ),
+                                        const SizedBox(width: 12),
+                                        Expanded(
+                                          child: Column(
+                                            crossAxisAlignment:
+                                                CrossAxisAlignment.start,
+                                            children: [
+                                              const Text(
+                                                'Zone Area Assignment',
+                                                style: TextStyle(
+                                                  fontSize: 13,
+                                                  fontWeight: FontWeight.bold,
+                                                  color: Color(0xFF1E1B4B),
+                                                ),
+                                              ),
+                                              Text(
+                                                vm.myAssignments.isEmpty
+                                                    ? 'Assign, edit, or swap collector seat ranges'
+                                                    : 'My Zone: ${vm.assignedRangesLabel} • Tap to manage all zones',
+                                                style: const TextStyle(
+                                                  fontSize: 11,
+                                                  color: Color(0xFF374151),
+                                                ),
+                                              ),
+                                            ],
+                                          ),
+                                        ),
+                                        const Icon(
+                                          Icons.arrow_forward_ios_rounded,
+                                          size: 15,
+                                          color: Color(0xFF1E1B4B),
+                                        ),
+                                      ],
+                                    ),
+                                  ),
+                                ),
+                                const SizedBox(height: 10),
+                              ],
+
+                              if (vm.canViewAllSections &&
+                                  vm.availableSections.isNotEmpty) ...[
                                 SingleChildScrollView(
                                   scrollDirection: Axis.horizontal,
                                   child: Row(
@@ -519,6 +609,15 @@ class _AnswerScriptCollectionViewState
                                           ),
                                         );
                                       }),
+                                      if (vm.isLeadInvigilator)
+                                        _AdminSectionPill(
+                                          label: 'ASSIGNED ZONE',
+                                          icon: Icons.location_on_rounded,
+                                          isSelected:
+                                              vm.selectedSection == 'ASSIGNED',
+                                          onTap: () =>
+                                              vm.setSectionFilter('ASSIGNED'),
+                                        ),
                                     ],
                                   ),
                                 ),
@@ -575,9 +674,10 @@ class _AnswerScriptCollectionViewState
                                     borderRadius: BorderRadius.circular(16),
                                   ),
                                   child: Text(
-                                    vm.isAdmin
-                                        ? 'No student seat records found for this exam session.'
-                                        : 'No collection zone has been assigned to you yet. Please wait for the Lead Invigilator to assign your seats.',
+                                    (!vm.canViewAllSections ||
+                                            vm.isAssignedZoneTab)
+                                        ? 'No collection zone has been assigned to you yet. Tap "Zone Area Assignment" above to assign your seats.'
+                                        : 'No student seat records found for this exam session.',
                                     textAlign: TextAlign.center,
                                     style: const TextStyle(
                                       fontSize: 13,
@@ -811,17 +911,20 @@ class _AnswerScriptCollectionViewState
 
 class _AdminSectionPill extends StatelessWidget {
   final String label;
+  final IconData? icon;
   final bool isSelected;
   final VoidCallback onTap;
 
   const _AdminSectionPill({
     required this.label,
+    this.icon,
     required this.isSelected,
     required this.onTap,
   });
 
   @override
   Widget build(BuildContext context) {
+    final contentColor = isSelected ? Colors.white : const Color(0xFF1E1B4B);
     return GestureDetector(
       onTap: onTap,
       child: Container(
@@ -832,13 +935,22 @@ class _AdminSectionPill extends StatelessWidget {
               : Colors.white.withValues(alpha: 0.85),
           borderRadius: BorderRadius.circular(20),
         ),
-        child: Text(
-          label,
-          style: TextStyle(
-            fontSize: 11,
-            fontWeight: FontWeight.bold,
-            color: isSelected ? Colors.white : const Color(0xFF1E1B4B),
-          ),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            if (icon != null) ...[
+              Icon(icon, size: 13, color: contentColor),
+              const SizedBox(width: 4),
+            ],
+            Text(
+              label,
+              style: TextStyle(
+                fontSize: 11,
+                fontWeight: FontWeight.bold,
+                color: contentColor,
+              ),
+            ),
+          ],
         ),
       ),
     );

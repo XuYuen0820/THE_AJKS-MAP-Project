@@ -46,7 +46,6 @@ class _InvigilatorDashboardViewState extends State<InvigilatorDashboardView> {
     super.dispose();
   }
 
-  /// Fetches ONLY collection_assignments where collectorStaffID == currentUser.staffId
   Future<void> _loadMyAssignedZones() async {
     setState(() => _loadingAssignments = true);
     try {
@@ -59,7 +58,6 @@ class _InvigilatorDashboardViewState extends State<InvigilatorDashboardView> {
         setState(() => _myAssignments = zones);
       }
     } catch (_) {
-      // Handle offline state gracefully
     } finally {
       if (mounted) {
         setState(() {
@@ -210,7 +208,9 @@ class _InvigilatorDashboardViewState extends State<InvigilatorDashboardView> {
                                 label: 'QR Scan\nAttendance',
                                 onTap: () {
                                   ScaffoldMessenger.of(context).showSnackBar(
-                                    const SnackBar(content: Text('QR Scan Coming Soon!')),
+                                    const SnackBar(
+                                      content: Text('QR Scan Coming Soon!'),
+                                    ),
                                   );
                                 },
                               ),
@@ -440,8 +440,6 @@ class _InvigilatorDashboardViewState extends State<InvigilatorDashboardView> {
   }
 }
 
-
-// ignore: unused_element
 class _InvigilatorExamCard extends StatelessWidget {
   final String status;
   final String courseCode;

@@ -3,12 +3,12 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 enum AttendanceStatus { present, absent }
 
 class AttendanceRecord {
-  final String id; 
+  final String id;
   final String name;
   final String matricNumber;
   final String phoneNumber;
   final String section;
-  final int rawSeatNumber; // Used for grid math
+  final int rawSeatNumber;
   final AttendanceStatus status;
   final DateTime? updatedAt;
 
@@ -24,8 +24,7 @@ class AttendanceRecord {
   });
 
   bool get isPresent => status == AttendanceStatus.present;
-  
-  // Helper getters for the UI
+
   String get seatNumber => 'S${rawSeatNumber.toString().padLeft(2, '0')}';
 
   AttendanceRecord copyWith({
@@ -53,7 +52,7 @@ class AttendanceRecord {
   static AttendanceRecord fromFirestore(DocumentSnapshot doc) {
     final data = doc.data() as Map<String, dynamic>? ?? {};
     final statusStr = data['attendanceStatus'] as String? ?? 'Absent';
-    
+
     return AttendanceRecord(
       id: doc.id,
       name: data['studentName'] ?? 'Unknown',

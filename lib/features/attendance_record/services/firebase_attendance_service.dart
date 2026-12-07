@@ -1,4 +1,5 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
+
 import '../models/attendance_model.dart';
 
 class FirebaseAttendanceService {
@@ -6,16 +7,15 @@ class FirebaseAttendanceService {
 
   CollectionReference get _studentsRef => _db.collection('student');
 
-  /// WATCH ALL STUDENTS FOR THE EXAM
   Stream<List<AttendanceRecord>> watchExamAttendance(String sessionId) {
     return _studentsRef
         .where('examID', isEqualTo: sessionId)
-        // Removed .orderBy to prevent composite index requirements for now.
-        // Sorting is handled locally in the UI.
         .snapshots()
-        .map((snapshot) => snapshot.docs
-            .map((doc) => AttendanceRecord.fromFirestore(doc))
-            .toList());
+        .map(
+          (snapshot) => snapshot.docs
+              .map((doc) => AttendanceRecord.fromFirestore(doc))
+              .toList(),
+        );
   }
 
   Future<void> setAttendanceStatus({
@@ -25,7 +25,9 @@ class FirebaseAttendanceService {
     required AttendanceStatus newStatus,
   }) async {
     await _studentsRef.doc(studentId).update({
-      'attendanceStatus': newStatus == AttendanceStatus.present ? 'Present' : 'Absent',
+      'attendanceStatus': newStatus == AttendanceStatus.present
+          ? 'Present'
+          : 'Absent',
     });
   }
 }

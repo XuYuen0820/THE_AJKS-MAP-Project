@@ -32,6 +32,9 @@ class ExamHallOverviewSection extends StatefulWidget {
 class _ExamHallOverviewSectionState extends State<ExamHallOverviewSection> {
   final HallChatService _chatService = dependency<HallChatService>();
 
+  /// Keep only the complete primary exam session for demo purposes.
+  static const String _primaryDemoExamId = 'exam001';
+
   List<ExamSessionInfo> _exams = [];
   Map<String, List<HallChatMember>> _membersByExamId = {};
   bool _isLoading = true;
@@ -59,9 +62,13 @@ class _ExamHallOverviewSectionState extends State<ExamHallOverviewSection> {
     });
 
     try {
-      final exams = widget.showAllExams
+      final fetchedExams = widget.showAllExams
           ? await _chatService.fetchAllExams()
           : await _chatService.fetchAssignedExams(widget.currentUser.staffId);
+
+      final exams = fetchedExams
+          .where((exam) => exam.examId == _primaryDemoExamId)
+          .toList();
 
       final Map<String, List<HallChatMember>> membersMap = {};
       for (final exam in exams) {
@@ -92,7 +99,9 @@ class _ExamHallOverviewSectionState extends State<ExamHallOverviewSection> {
     if (!exam.assignedStaffIds.contains(widget.currentUser.staffId)) {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
-          content: Text('Only assigned hall invigilators can access this chat.'),
+          content: Text(
+            'Only assigned hall invigilators can access this chat.',
+          ),
           behavior: SnackBarBehavior.floating,
         ),
       );

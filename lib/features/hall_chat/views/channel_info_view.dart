@@ -27,7 +27,11 @@ class _ChannelInfoViewState extends State<ChannelInfoView> {
   }
 
   String _initials(String name) {
-    final parts = name.trim().split(RegExp(r'\s+')).where((p) => p.isNotEmpty).toList();
+    final parts = name
+        .trim()
+        .split(RegExp(r'\s+'))
+        .where((p) => p.isNotEmpty)
+        .toList();
     if (parts.isEmpty) return 'ST';
     if (parts.length == 1) return parts.first.substring(0, 1).toUpperCase();
     return '${parts.first[0]}${parts[1][0]}'.toUpperCase();
@@ -38,7 +42,11 @@ class _ChannelInfoViewState extends State<ChannelInfoView> {
     if (upper.contains('DSI') || upper.contains('DEWAN SULTAN ISKANDAR')) {
       return 'DSI';
     }
-    final words = venue.trim().split(RegExp(r'\s+')).where((w) => w.isNotEmpty).toList();
+    final words = venue
+        .trim()
+        .split(RegExp(r'\s+'))
+        .where((w) => w.isNotEmpty)
+        .toList();
     if (words.isEmpty) return 'HALL';
     return words.first.replaceAll(',', '').toUpperCase();
   }
@@ -112,7 +120,10 @@ class _ChannelInfoViewState extends State<ChannelInfoView> {
                   ),
                   child: const Text(
                     'Open Chat',
-                    style: TextStyle(fontSize: 11.5, fontWeight: FontWeight.w800),
+                    style: TextStyle(
+                      fontSize: 11.5,
+                      fontWeight: FontWeight.w800,
+                    ),
                   ),
                 ),
               ),
@@ -205,7 +216,9 @@ class _ChannelInfoViewState extends State<ChannelInfoView> {
                               onTap: () => Navigator.pop(context),
                               borderRadius: BorderRadius.circular(14),
                               child: Container(
-                                padding: const EdgeInsets.symmetric(vertical: 11),
+                                padding: const EdgeInsets.symmetric(
+                                  vertical: 11,
+                                ),
                                 decoration: BoxDecoration(
                                   color: const Color(0xFFEEF2FF),
                                   borderRadius: BorderRadius.circular(14),
@@ -234,10 +247,13 @@ class _ChannelInfoViewState extends State<ChannelInfoView> {
                           const SizedBox(width: 10),
                           Expanded(
                             child: InkWell(
-                              onTap: () => Navigator.pop(context, 'trigger_sos'),
+                              onTap: () =>
+                                  Navigator.pop(context, 'trigger_sos'),
                               borderRadius: BorderRadius.circular(14),
                               child: Container(
-                                padding: const EdgeInsets.symmetric(vertical: 11),
+                                padding: const EdgeInsets.symmetric(
+                                  vertical: 11,
+                                ),
                                 decoration: BoxDecoration(
                                   color: const Color(0xFFFFF1F2),
                                   borderRadius: BorderRadius.circular(14),
@@ -271,7 +287,6 @@ class _ChannelInfoViewState extends State<ChannelInfoView> {
 
                 const SizedBox(height: 16),
 
-                // Segmented Navigation Tabs: Invigilators | Alerts Log | Hall SOP
                 Container(
                   padding: const EdgeInsets.all(4),
                   decoration: BoxDecoration(
@@ -389,8 +404,8 @@ class _ChannelInfoViewState extends State<ChannelInfoView> {
                   color: isMe
                       ? const Color(0xFFA5B4FC)
                       : u.role.toLowerCase() == 'lead invigilator'
-                          ? const Color(0xFFFDE68A)
-                          : const Color(0xFFE0E7FF),
+                      ? const Color(0xFFFDE68A)
+                      : const Color(0xFFE0E7FF),
                 ),
               ),
               child: Row(
@@ -645,22 +660,19 @@ class _ChannelInfoViewState extends State<ChannelInfoView> {
         ),
         _sopCard(
           title: '🛡️ Emergency Protocol (Medical / Fire)',
-          description:
-              'In the event of student illness or dizziness, immediately post a 🚨 Medical Alert in the chat to alert the Lead Invigilator. Do not allow the candidate to leave the hall unaccompanied.',
+          description: 'In the event of student illness or dizziness, immediately post a 🚨 Medical Alert in the chat to alert the Lead Invigilator. Do not allow the candidate to leave the hall unaccompanied.',
           borderColor: const Color(0xFFFDA4AF),
         ),
         const SizedBox(height: 10),
         _sopCard(
           title: '📶 Plan B Offline Check-In',
-          description:
-              'If doorway Wi-Fi is unstable or down, post a 📶 Network Issue alert and switch to manual attendance verification. Sync records once connectivity resumes.',
+          description: 'If doorway Wi-Fi is unstable or down, post a 📶 Network Issue alert and switch to manual attendance verification. Sync records once connectivity resumes.',
           borderColor: const Color(0xFF7DD3FC),
         ),
         const SizedBox(height: 10),
         _sopCard(
           title: '📄 Extra Answer Script Requests',
-          description:
-              'When candidates require extra answer booklets, use the 📄 Extra Script quick-tag with your assigned section and quantity so an Assistant Invigilator can deliver them promptly.',
+          description: 'When candidates require extra answer booklets, use the 📄 Extra Script quick-tag with your assigned section and quantity so an Assistant Invigilator can deliver them promptly.',
           borderColor: const Color(0xFFA5B4FC),
         ),
       ],

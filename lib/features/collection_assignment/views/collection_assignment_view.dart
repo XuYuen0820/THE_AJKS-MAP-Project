@@ -250,8 +250,6 @@ class _CollectionAssignmentViewState extends State<CollectionAssignmentView> {
     );
   }
 
-  /// Calculates seat number following Figma layout:
-  /// 5 columns, right-to-left columns, bottom-to-top rows.
   int _seatNumberAtGridPosition({
     required int rowFromTop,
     required int colFromLeft,
@@ -415,7 +413,6 @@ class _CollectionAssignmentViewState extends State<CollectionAssignmentView> {
                               ),
                               const SizedBox(height: 10),
 
-                              // Section Filter Tabs + "ASSIGNED ZONE" quick tab beside SEC 06
                               if (vm.isSupervisor) ...[
                                 SingleChildScrollView(
                                   scrollDirection: Axis.horizontal,
@@ -456,7 +453,6 @@ class _CollectionAssignmentViewState extends State<CollectionAssignmentView> {
                                 const SizedBox(height: 10),
                               ],
 
-                              // Lead Invigilator Action Buttons (Assign / Edit / Swap)
                               if (vm.isLeadInvigilator)
                                 Padding(
                                   padding: const EdgeInsets.only(bottom: 10),
@@ -487,7 +483,6 @@ class _CollectionAssignmentViewState extends State<CollectionAssignmentView> {
                                   ),
                                 ),
 
-                              // Assigned Collector Chips (Same color per collector!)
                               if (vm.assignments.isNotEmpty) ...[
                                 SizedBox(
                                   height: 34,
@@ -540,7 +535,6 @@ class _CollectionAssignmentViewState extends State<CollectionAssignmentView> {
                                 const SizedBox(height: 10),
                               ],
 
-                              // Empty state if Lead Invigilator taps ASSIGNED ZONE with no seats assigned to them yet
                               if (vm.selectedSection == 'MY_ZONE' &&
                                   vm.activeZoneAssignments.isEmpty) ...[
                                 Container(
@@ -562,7 +556,6 @@ class _CollectionAssignmentViewState extends State<CollectionAssignmentView> {
                                 const SizedBox(height: 12),
                               ],
 
-                              // Seat Grid Container
                               if ((vm.isSupervisor &&
                                       vm.selectedSection != 'MY_ZONE') ||
                                   vm.activeZoneAssignments.isNotEmpty) ...[
@@ -623,7 +616,6 @@ class _CollectionAssignmentViewState extends State<CollectionAssignmentView> {
                                       ),
                                       const SizedBox(height: 12),
 
-                                      // Rows built top-to-bottom with right-to-left, bottom-to-top numbering
                                       Column(
                                         children: List.generate(rowsPerCol, (
                                           rowIndex,
@@ -660,7 +652,6 @@ class _CollectionAssignmentViewState extends State<CollectionAssignmentView> {
                                                       seatNum,
                                                     );
 
-                                                // Hide seats outside active zone(s) when in ASSIGNED ZONE or Invigilator mode
                                                 if (isMyZoneMode &&
                                                     !vm.activeZoneAssignments
                                                         .any(
@@ -817,7 +808,6 @@ class _CollectionAssignmentViewState extends State<CollectionAssignmentView> {
                                 const SizedBox(height: 12),
                               ],
 
-                              // Selected Collector Detail Card
                               if (vm.selectedAssignment != null)
                                 _CollectorDetailCard(
                                   assignment: vm.selectedAssignment!,

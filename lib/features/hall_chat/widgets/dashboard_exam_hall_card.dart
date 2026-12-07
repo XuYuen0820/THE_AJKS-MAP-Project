@@ -59,7 +59,6 @@ class DashboardExamHallCard extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              // Top Row: Status badge + Optional Zone + Chat Icon with Badge
               Row(
                 children: [
                   Container(

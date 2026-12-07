@@ -105,7 +105,6 @@ class FirebaseAuthService implements AuthService {
 
     final staff = StaffUser.fromMap(doc.data(), doc.id);
 
-    // Sync UID -> staffId mapping for Firestore Security Rules verification.
     final uid = _auth.currentUser?.uid;
     if (uid != null && uid.isNotEmpty) {
       try {
@@ -114,9 +113,7 @@ class FirebaseAuthService implements AuthService {
           'accountDocId': doc.id,
           'email': staff.email,
         }, SetOptions(merge: true));
-      } catch (_) {
-        // Non-blocking fallback if rules are not yet deployed.
-      }
+      } catch (_) {}
     }
 
     return staff;

@@ -7,7 +7,7 @@ import '../../../core/widgets/dashboard_action_item.dart';
 import '../../../core/widgets/exora_logo.dart';
 
 import '../../hall_chat/widgets/exam_hall_overview_section.dart';
-import '../../attendance_record/viewmodels/attendance_viewmodel.dart'; // Added for enum
+import '../../attendance_record/viewmodels/attendance_viewmodel.dart';
 import '../viewmodels/dashboard_viewmodel.dart';
 import 'dashboard_profile_card.dart';
 
@@ -175,7 +175,6 @@ class _AdminDashboardViewState extends State<AdminDashboardView> {
                                   ),
                                   label: 'Attendance\nRecord',
                                   onTap: () {
-                                    // Admin gets List Layout by default & read-only
                                     Navigator.pushNamed(
                                       context,
                                       AppRouter.attendanceRecord,
@@ -185,7 +184,8 @@ class _AdminDashboardViewState extends State<AdminDashboardView> {
                                         'sectionId': '5',
                                         'sectionCode': '05',
                                         'courseCode': 'SECJ 3553',
-                                        'initialMode': AttendanceLayoutMode.listLayout,
+                                        'initialMode':
+                                            AttendanceLayoutMode.listLayout,
                                       },
                                     );
                                   },

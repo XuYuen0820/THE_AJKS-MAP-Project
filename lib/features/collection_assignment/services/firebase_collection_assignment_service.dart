@@ -8,6 +8,18 @@ class FirebaseCollectionAssignmentService
     implements CollectionAssignmentService {
   final FirebaseFirestore _firestore = FirebaseFirestore.instance;
 
+  /// Restrict Collection Area Assignment to only the 4 active team accounts.
+  static const Set<String> _allowedStaffNames = {
+    'AW XU YUEN',
+    'JOYCE PUYANG MAURICE UTAP',
+    'KOR YEE HENG',
+    'LAI SHI NI',
+  };
+
+  bool _isAllowedStaffName(String name) {
+    return _allowedStaffNames.contains(name.trim().toUpperCase());
+  }
+
   @override
   Future<ExamSessionInfo> fetchExamSession(String examId) async {
     final doc = await _firestore.collection('exams').doc(examId).get();
@@ -39,7 +51,9 @@ class FirebaseCollectionAssignmentService
         .map((doc) => StaffUser.fromMap(doc.data(), doc.id))
         .where(
           (user) =>
-              staffIds.contains(user.staffId) || staffIds.contains(user.docId),
+              (staffIds.contains(user.staffId) ||
+                  staffIds.contains(user.docId)) &&
+              _isAllowedStaffName(user.name),
         )
         .toList();
     return staffList;
@@ -67,7 +81,12 @@ class FirebaseCollectionAssignmentService
 
     final list = snap.docs
         .map((doc) => CollectionAreaAssignment.fromMap(doc.data(), doc.id))
-        .where((item) => item.collectorStaffId.isNotEmpty && item.seatStart > 0)
+        .where(
+          (item) =>
+              item.collectorStaffId.isNotEmpty &&
+              item.seatStart > 0 &&
+              _isAllowedStaffName(item.collectorName),
+        )
         .toList();
 
     list.sort((a, b) => a.seatStart.compareTo(b.seatStart));
@@ -76,9 +95,35 @@ class FirebaseCollectionAssignmentService
 
   @override
   Future<void> createAssignment(CollectionAreaAssignment assignment) async {
+    final existingSnap = await _firestore
+        .collection('collection_assignments')
+        .where('examID', isEqualTo: assignment.examId)
+        .get();
+
+    final existingList = existingSnap.docs
+        .map((doc) => CollectionAreaAssignment.fromMap(doc.data(), doc.id))
+        .where((item) => _isAllowedStaffName(item.collectorName))
+        .toList();
+
+    for (final existing in existingList) {
+      final overlaps =
+          assignment.seatStart <= existing.seatEnd &&
+          assignment.seatEnd >= existing.seatStart;
+      if (overlaps) {
+        throw Exception(
+          'Seats ${assignment.formattedRange} overlap with '
+          '${existing.formattedRange} (${existing.collectorName}).',
+        );
+      }
+    }
+
+    // Use a deterministic document ID to prevent duplicate documents on double-taps
+    final docId =
+        '${assignment.examId}_${assignment.collectorStaffId}_${assignment.seatStart}_${assignment.seatEnd}';
     await _firestore
         .collection('collection_assignments')
-        .add(assignment.toMap());
+        .doc(docId)
+        .set(assignment.toMap());
   }
 
   @override

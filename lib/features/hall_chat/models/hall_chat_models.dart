@@ -164,7 +164,6 @@ enum EmergencyTagType {
     }
   }
 
-  /// Formats the structured quick-tag fields into a concise incident message.
   String formatTemplate(Map<String, String> values) {
     String clean(String key) => (values[key] ?? '').trim();
 
@@ -308,8 +307,5 @@ class HallChatMember {
   final StaffUser user;
   final String? assignedZoneLabel;
 
-  const HallChatMember({
-    required this.user,
-    this.assignedZoneLabel,
-  });
+  const HallChatMember({required this.user, this.assignedZoneLabel});
 }

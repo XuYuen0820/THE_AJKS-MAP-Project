@@ -1,5 +1,7 @@
 import 'dart:async';
+
 import 'package:flutter/material.dart';
+
 import '../models/attendance_model.dart';
 import '../services/firebase_attendance_service.dart';
 
@@ -10,12 +12,12 @@ class AttendanceViewModel extends ChangeNotifier {
 
   String sessionId = '';
   String sectionId = '';
-  
+
   bool isLoading = true;
   String? error;
   List<AttendanceRecord> allRecords = [];
   AttendanceLayoutMode layoutMode = AttendanceLayoutMode.seatLayout;
-  
+
   String selectedSection = 'ALL';
   List<String> availableSections = [];
   String searchQuery = '';
@@ -23,14 +25,13 @@ class AttendanceViewModel extends ChangeNotifier {
   StreamSubscription<List<AttendanceRecord>>? _subscription;
 
   void init({
-    required String sessionId, 
-    required String sectionId, 
+    required String sessionId,
+    required String sectionId,
     required String sectionCode,
     AttendanceLayoutMode initialMode = AttendanceLayoutMode.seatLayout,
   }) {
     this.sessionId = sessionId;
     this.sectionId = sectionId;
-    // ignore: unnecessary_this
     this.layoutMode = initialMode;
     isLoading = true;
     notifyListeners();
@@ -41,24 +42,30 @@ class AttendanceViewModel extends ChangeNotifier {
   void _listenToAttendance() {
     try {
       _subscription?.cancel();
-      _subscription = _service.watchExamAttendance(sessionId).listen(
-        (records) {
-          allRecords = records;
-          
-          final sections = records.map((r) => r.section).where((s) => s.isNotEmpty).toSet().toList();
-          sections.sort();
-          availableSections = sections;
-          
-          isLoading = false;
-          error = null;
-          notifyListeners();
-        },
-        onError: (e) {
-          error = e.toString();
-          isLoading = false;
-          notifyListeners();
-        },
-      );
+      _subscription = _service
+          .watchExamAttendance(sessionId)
+          .listen(
+            (records) {
+              allRecords = records;
+
+              final sections = records
+                  .map((r) => r.section)
+                  .where((s) => s.isNotEmpty)
+                  .toSet()
+                  .toList();
+              sections.sort();
+              availableSections = sections;
+
+              isLoading = false;
+              error = null;
+              notifyListeners();
+            },
+            onError: (e) {
+              error = e.toString();
+              isLoading = false;
+              notifyListeners();
+            },
+          );
     } catch (e) {
       error = e.toString();
       isLoading = false;
@@ -92,17 +99,16 @@ class AttendanceViewModel extends ChangeNotifier {
       list = list.where((r) => r.section == selectedSection).toList();
     }
 
-    // 2. Search Filter
     if (searchQuery.isNotEmpty) {
       final q = searchQuery.toLowerCase().trim();
-      
+
       final numericQuery = q.replaceAll(RegExp(r'[^0-9]'), '');
       final hasNumbers = numericQuery.isNotEmpty;
 
       list = list.where((r) {
         final nameMatch = r.name.toLowerCase().contains(q);
         final matricMatch = r.matricNumber.toLowerCase().contains(q);
-        
+
         bool seatMatch = false;
         if (hasNumbers) {
           seatMatch = r.rawSeatNumber.toString() == numericQuery;
@@ -118,12 +124,14 @@ class AttendanceViewModel extends ChangeNotifier {
   }
 
   Future<String?> toggleAttendance(AttendanceRecord record) async {
-    final newStatus = record.isPresent ? AttendanceStatus.absent : AttendanceStatus.present;
-    
+    final newStatus = record.isPresent
+        ? AttendanceStatus.absent
+        : AttendanceStatus.present;
+
     final index = allRecords.indexWhere((r) => r.id == record.id);
     if (index != -1) {
       allRecords[index] = record.copyWith(status: newStatus);
-      notifyListeners(); 
+      notifyListeners();
     }
 
     try {
@@ -133,11 +141,11 @@ class AttendanceViewModel extends ChangeNotifier {
         studentId: record.id,
         newStatus: newStatus,
       );
-      return null; 
+      return null;
     } catch (e) {
       debugPrint("Toggle Error: $e");
       if (index != -1) {
-        allRecords[index] = record; 
+        allRecords[index] = record;
         notifyListeners();
       }
       return e.toString();

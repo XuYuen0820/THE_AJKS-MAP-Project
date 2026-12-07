@@ -29,15 +29,12 @@ class CollectionAssignmentViewModel extends ChangeNotifier {
 
   bool get isSupervisor => isLeadInvigilator || isAdmin;
 
-  /// Assignments belonging to the currently logged-in user
   List<CollectionAreaAssignment> get myAssignments {
     return assignments
         .where((a) => a.collectorStaffId == currentUser.staffId)
         .toList();
   }
 
-  /// Active zone(s) shown in ASSIGNED ZONE mode:
-  /// Supervisors can tap any collector chip to inspect that invigilator's zone.
   List<CollectionAreaAssignment> get activeZoneAssignments {
     if (isSupervisor &&
         selectedSection == 'MY_ZONE' &&
@@ -47,7 +44,6 @@ class CollectionAssignmentViewModel extends ChangeNotifier {
     return myAssignments;
   }
 
-  /// Extracts available sections (e.g. ['5', '6']) from examInfo and students
   List<String> get availableSections {
     final set = <String>{};
     if (examInfo != null && examInfo!.section.isNotEmpty) {
@@ -76,7 +72,6 @@ class CollectionAssignmentViewModel extends ChangeNotifier {
     return students.where((s) => s.section.trim() == selectedSection).toList();
   }
 
-  /// Seat range bounds: Supervisors see full hall/section or the selected zone when MY_ZONE is tapped
   int get displaySeatStart {
     final zones = activeZoneAssignments;
     if ((!isSupervisor || selectedSection == 'MY_ZONE') && zones.isNotEmpty) {
@@ -196,7 +191,6 @@ class CollectionAssignmentViewModel extends ChangeNotifier {
     return null;
   }
 
-  /// Keys color by collectorStaffId so all areas belonging to the same collector share the exact same color
   int getAssignmentColorIndex(CollectionAreaAssignment assignment) {
     final uniqueCollectors = <String>[];
     for (final a in assignments) {
@@ -291,7 +285,6 @@ class CollectionAssignmentViewModel extends ChangeNotifier {
     }
   }
 
-  /// UPDATE: Edit seat range/collector (merges automatically if collector already owns an adjacent zone)
   Future<String?> updateAssignment({
     required CollectionAreaAssignment assignment,
     required int seatStart,
@@ -377,7 +370,6 @@ class CollectionAssignmentViewModel extends ChangeNotifier {
     }
   }
 
-  /// UPDATE (Swap): Swap collectors between two assigned sections
   Future<String?> swapCollectors({
     required CollectionAreaAssignment first,
     required CollectionAreaAssignment second,
@@ -407,7 +399,6 @@ class CollectionAssignmentViewModel extends ChangeNotifier {
     }
   }
 
-  /// DELETE: Remove active assignment
   Future<String?> removeAssignment(CollectionAreaAssignment assignment) async {
     if (!isLeadInvigilator) {
       return 'Only Lead Invigilators can remove assignments.';

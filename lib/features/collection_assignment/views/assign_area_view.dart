@@ -32,7 +32,6 @@ class _AssignAreaViewState extends State<AssignAreaView> {
     _prefillNextStartSeat();
   }
 
-  /// Places Unassigned (available) staff first, followed by Assigned staff
   List<StaffUser> _sortedStaffList() {
     final list = List<StaffUser>.from(widget.viewModel.hallStaff);
     list.sort((a, b) {
@@ -65,7 +64,6 @@ class _AssignAreaViewState extends State<AssignAreaView> {
     super.dispose();
   }
 
-  /// 5 columns, right-to-left columns, bottom-to-top rows (Figma layout)
   int _seatNumberAtGridPosition({
     required int rowFromTop,
     required int colFromLeft,
@@ -175,7 +173,6 @@ class _AssignAreaViewState extends State<AssignAreaView> {
             .where((s) => !vm.isCollectorAssigned(s.staffId))
             .length;
 
-        // Ensure selected value exists in sortedStaff
         final activeCollector = sortedStaff.contains(_selectedCollector)
             ? _selectedCollector
             : (sortedStaff.isNotEmpty ? sortedStaff.first : null);
@@ -252,7 +249,6 @@ class _AssignAreaViewState extends State<AssignAreaView> {
                           ),
                           const SizedBox(height: 12),
 
-                          // Section Filter Pills
                           SingleChildScrollView(
                             scrollDirection: Axis.horizontal,
                             child: Row(
@@ -354,7 +350,6 @@ class _AssignAreaViewState extends State<AssignAreaView> {
                                 ),
                                 const SizedBox(height: 16),
 
-                                // Designated Collector Header + Unassigned Count Badge
                                 Row(
                                   mainAxisAlignment:
                                       MainAxisAlignment.spaceBetween,
@@ -393,7 +388,6 @@ class _AssignAreaViewState extends State<AssignAreaView> {
                                 ),
                                 const SizedBox(height: 8),
 
-                                // Collector Dropdown with Assigned / Unassigned Pills
                                 DropdownButtonFormField<StaffUser>(
                                   initialValue: activeCollector,
                                   isExpanded: true,
@@ -485,7 +479,6 @@ class _AssignAreaViewState extends State<AssignAreaView> {
                           ),
                           const SizedBox(height: 16),
 
-                          // Interactive Seat Grid
                           Container(
                             width: double.infinity,
                             padding: const EdgeInsets.all(14),

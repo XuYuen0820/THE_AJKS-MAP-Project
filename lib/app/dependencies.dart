@@ -22,7 +22,6 @@ import '../features/profile/viewmodels/profile_viewmodel.dart';
 final GetIt dependency = GetIt.instance;
 
 void init() {
-  // 1. Services
   dependency.registerLazySingleton<AuthService>(() => FirebaseAuthService());
   dependency.registerLazySingleton<ProfileService>(
     () => FirebaseProfileService(),
@@ -37,7 +36,6 @@ void init() {
     () => FirebaseHallChatService(),
   );
 
-  // 2. ViewModels
   dependency.registerLazySingleton<AuthViewModel>(
     () => AuthViewModel(dependency<AuthService>()),
   );

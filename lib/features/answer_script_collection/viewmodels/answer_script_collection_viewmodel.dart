@@ -23,6 +23,14 @@ class AnswerScriptCollectionViewModel extends ChangeNotifier {
 
   bool get isAdmin => currentUser.role.trim().toLowerCase() == 'admin';
 
+  bool get isLeadInvigilator =>
+      currentUser.role.trim().toLowerCase() == 'lead invigilator';
+
+  bool get canViewAllSections => isAdmin || isLeadInvigilator;
+
+  bool get isAssignedZoneTab =>
+      isLeadInvigilator && selectedSection == 'ASSIGNED';
+
   bool get canSubmitScripts => !isAdmin;
 
   void init({required StaffUser user, String targetExamId = 'exam001'}) {
@@ -51,55 +59,57 @@ class AnswerScriptCollectionViewModel extends ChangeNotifier {
   }
 
   List<ScriptSeatStudent> get visibleStudents {
-    if (isAdmin) {
-      if (selectedSection == 'ALL') return _allStudents;
+    if (!canViewAllSections || isAssignedZoneTab) {
+      if (myAssignments.isEmpty) return [];
       return _allStudents
-          .where((s) => s.section.trim() == selectedSection)
+          .where((s) => myAssignments.any((a) => a.containsSeat(s.seatNumber)))
           .toList();
     }
-    if (myAssignments.isEmpty) return [];
+    if (selectedSection == 'ALL') return _allStudents;
     return _allStudents
-        .where((s) => myAssignments.any((a) => a.containsSeat(s.seatNumber)))
+        .where((s) => s.section.trim() == selectedSection)
         .toList();
   }
 
   int get seatStart {
-    if (isAdmin) {
-      if (visibleStudents.isNotEmpty) {
-        return visibleStudents
-            .map((s) => s.seatNumber)
-            .reduce((a, b) => a < b ? a : b);
-      }
-      return 1;
+    if (!canViewAllSections || isAssignedZoneTab) {
+      if (myAssignments.isEmpty) return 1;
+      return myAssignments
+          .map((a) => a.seatStart)
+          .reduce((a, b) => a < b ? a : b);
     }
-    if (myAssignments.isEmpty) return 1;
-    return myAssignments
-        .map((a) => a.seatStart)
-        .reduce((a, b) => a < b ? a : b);
+    if (visibleStudents.isNotEmpty) {
+      return visibleStudents
+          .map((s) => s.seatNumber)
+          .reduce((a, b) => a < b ? a : b);
+    }
+    return 1;
   }
 
   int get seatEnd {
-    if (isAdmin) {
-      if (visibleStudents.isNotEmpty) {
-        return visibleStudents
-            .map((s) => s.seatNumber)
-            .reduce((a, b) => a > b ? a : b);
-      }
-      return 0;
+    if (!canViewAllSections || isAssignedZoneTab) {
+      if (myAssignments.isEmpty) return 0;
+      return myAssignments
+          .map((a) => a.seatEnd)
+          .reduce((a, b) => a > b ? a : b);
     }
-    if (myAssignments.isEmpty) return 0;
-    return myAssignments.map((a) => a.seatEnd).reduce((a, b) => a > b ? a : b);
+    if (visibleStudents.isNotEmpty) {
+      return visibleStudents
+          .map((s) => s.seatNumber)
+          .reduce((a, b) => a > b ? a : b);
+    }
+    return 0;
   }
 
   int get totalVisibleSeats {
-    if (isAdmin) {
-      if (seatEnd < seatStart) return 0;
-      return (seatEnd - seatStart) + 1;
+    if (!canViewAllSections || isAssignedZoneTab) {
+      return myAssignments.fold(
+        0,
+        (sum, zone) => sum + (zone.seatEnd - zone.seatStart + 1),
+      );
     }
-    return myAssignments.fold(
-      0,
-      (sum, zone) => sum + (zone.seatEnd - zone.seatStart + 1),
-    );
+    if (seatEnd < seatStart) return 0;
+    return (seatEnd - seatStart) + 1;
   }
 
   int get collectedCount {
@@ -111,10 +121,10 @@ class AnswerScriptCollectionViewModel extends ChangeNotifier {
   }
 
   bool isSeatVisible(int seatNumber) {
-    if (isAdmin) {
-      return seatNumber >= seatStart && seatNumber <= seatEnd;
+    if (!canViewAllSections || isAssignedZoneTab) {
+      return myAssignments.any((a) => a.containsSeat(seatNumber));
     }
-    return myAssignments.any((a) => a.containsSeat(seatNumber));
+    return seatNumber >= seatStart && seatNumber <= seatEnd;
   }
 
   bool isSeatInMyZone(int seatNumber) {

@@ -6,7 +6,7 @@ import '../../../core/models/staff_user.dart';
 import '../../../core/utils/app_colors.dart';
 import '../../../core/widgets/dashboard_action_item.dart';
 import '../../../core/widgets/exora_logo.dart';
-import '../../attendance_record/viewmodels/attendance_viewmodel.dart'; // Added for enum
+import '../../attendance_record/viewmodels/attendance_viewmodel.dart';
 import '../../collection_assignment/models/collection_area_assignment.dart';
 import '../../collection_assignment/services/collection_assignment_service.dart';
 import '../../hall_chat/widgets/exam_hall_overview_section.dart';
@@ -64,7 +64,6 @@ class _LeadInvigilatorDashboardViewState
         });
       }
     } catch (_) {
-      // Handle offline state gracefully
     } finally {
       if (mounted) {
         setState(() {
@@ -75,7 +74,7 @@ class _LeadInvigilatorDashboardViewState
     }
   }
 
-  Future<void> _openCollectionAssignment({String examId = 'exam001'}) async {
+  Future<void> _openScriptTracking({String examId = 'exam001'}) async {
     await Navigator.pushNamed(
       context,
       AppRouter.answerScriptCollection,
@@ -215,7 +214,9 @@ class _LeadInvigilatorDashboardViewState
                                 label: 'QR Scan\nAttendance',
                                 onTap: () {
                                   ScaffoldMessenger.of(context).showSnackBar(
-                                    const SnackBar(content: Text('QR Scan Coming Soon!')),
+                                    const SnackBar(
+                                      content: Text('QR Scan Coming Soon!'),
+                                    ),
                                   );
                                 },
                               ),
@@ -229,7 +230,6 @@ class _LeadInvigilatorDashboardViewState
                                 ),
                                 label: 'Attendance\nRecord',
                                 onTap: () {
-                                  // Lead Invigilator gets the Seat Layout and can edit
                                   Navigator.pushNamed(
                                     context,
                                     AppRouter.attendanceRecord,
@@ -239,7 +239,8 @@ class _LeadInvigilatorDashboardViewState
                                       'sectionId': '5',
                                       'sectionCode': '05',
                                       'courseCode': 'SECJ 3553',
-                                      'initialMode': AttendanceLayoutMode.seatLayout,
+                                      'initialMode':
+                                          AttendanceLayoutMode.seatLayout,
                                     },
                                   );
                                 },
@@ -253,9 +254,8 @@ class _LeadInvigilatorDashboardViewState
                                   size: 28,
                                 ),
                                 label: 'Answer Script\nTracking',
-                                onTap: () => _openCollectionAssignment(
-                                  examId: 'exam001',
-                                ),
+                                onTap: () =>
+                                    _openScriptTracking(examId: 'exam001'),
                               ),
                             ),
                           ],
@@ -319,9 +319,8 @@ class _LeadInvigilatorDashboardViewState
                                 )
                               else if (_myAssignments.isEmpty)
                                 InkWell(
-                                  onTap: () => _openCollectionAssignment(
-                                    examId: 'exam001',
-                                  ),
+                                  onTap: () =>
+                                      _openScriptTracking(examId: 'exam001'),
                                   child: const Text(
                                     'No personal collection zone assigned to you yet. Tap here to assign zones.',
                                     style: TextStyle(
@@ -333,7 +332,7 @@ class _LeadInvigilatorDashboardViewState
                               else
                                 ..._myAssignments.map(
                                   (zone) => InkWell(
-                                    onTap: () => _openCollectionAssignment(
+                                    onTap: () => _openScriptTracking(
                                       examId: zone.examId,
                                     ),
                                     child: Padding(
@@ -357,7 +356,7 @@ class _LeadInvigilatorDashboardViewState
                                                 ),
                                               ),
                                               Text(
-                                                'Your zone (${(zone.seatEnd - zone.seatStart) + 1} seats) • Tap to manage hall',
+                                                'Your zone (${(zone.seatEnd - zone.seatStart) + 1} seats) • Tap to track & manage zones',
                                                 style: const TextStyle(
                                                   fontSize: 11,
                                                   color: Color(0xFF374151),
@@ -423,7 +422,7 @@ class _LeadInvigilatorDashboardViewState
                             return 'My Zone: ${zones.map((z) => z.formattedRange).join(', ')}';
                           },
                           onExamTap: (exam) =>
-                              _openCollectionAssignment(examId: exam.examId),
+                              _openScriptTracking(examId: exam.examId),
                         ),
                         const SizedBox(height: 20),
                         Center(
@@ -448,114 +447,6 @@ class _LeadInvigilatorDashboardViewState
           ),
         );
       },
-    );
-  }
-}
-
-// ignore: unused_element
-class _LeadExamCard extends StatelessWidget {
-  final String status;
-  final String courseCode;
-  final String courseTitle;
-  final String dateTime;
-  final String venue;
-  final String assignedRangeText;
-  final VoidCallback onTap;
-
-  const _LeadExamCard({
-    required this.status,
-    required this.courseCode,
-    required this.courseTitle,
-    required this.dateTime,
-    required this.venue,
-    required this.assignedRangeText,
-    required this.onTap,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      width: double.infinity,
-      margin: const EdgeInsets.only(bottom: 12),
-      decoration: BoxDecoration(
-        color: Colors.white.withValues(alpha: 0.95),
-        borderRadius: BorderRadius.circular(14),
-      ),
-      child: InkWell(
-        onTap: onTap,
-        borderRadius: BorderRadius.circular(14),
-        child: Padding(
-          padding: const EdgeInsets.all(14),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  Container(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 12,
-                      vertical: 3,
-                    ),
-                    decoration: BoxDecoration(
-                      color: const Color(0xFF1D4ED8),
-                      borderRadius: BorderRadius.circular(12),
-                    ),
-                    child: Text(
-                      status,
-                      style: const TextStyle(
-                        fontSize: 11,
-                        fontWeight: FontWeight.bold,
-                        color: Colors.white,
-                      ),
-                    ),
-                  ),
-                  Text(
-                    assignedRangeText,
-                    style: const TextStyle(
-                      fontSize: 11,
-                      fontWeight: FontWeight.bold,
-                      color: AppColors.primaryBlue,
-                    ),
-                  ),
-                ],
-              ),
-              const SizedBox(height: 8),
-              Text(
-                courseCode,
-                style: const TextStyle(
-                  fontSize: 12,
-                  fontWeight: FontWeight.bold,
-                  color: AppColors.textHeadline,
-                ),
-              ),
-              Text(
-                courseTitle,
-                style: const TextStyle(
-                  fontSize: 13,
-                  fontWeight: FontWeight.bold,
-                  color: AppColors.textHeadline,
-                ),
-              ),
-              const SizedBox(height: 6),
-              Text(
-                dateTime,
-                style: const TextStyle(
-                  fontSize: 11,
-                  color: AppColors.textMuted,
-                ),
-              ),
-              Text(
-                venue,
-                style: const TextStyle(
-                  fontSize: 11,
-                  color: AppColors.textMuted,
-                ),
-              ),
-            ],
-          ),
-        ),
-      ),
     );
   }
 }

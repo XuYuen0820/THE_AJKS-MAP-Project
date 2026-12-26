@@ -213,10 +213,15 @@ class _LeadInvigilatorDashboardViewState
                                 ),
                                 label: 'QR Scan\nAttendance',
                                 onTap: () {
-                                  ScaffoldMessenger.of(context).showSnackBar(
-                                    const SnackBar(
-                                      content: Text('QR Scan Coming Soon!'),
-                                    ),
+                                  Navigator.pushNamed(
+                                    context,
+                                    AppRouter.ocrAttendance,
+                                    arguments: {
+                                      'user': widget.user,
+                                      'sessionId': 'exam001',
+                                      'sectionId': '5',
+                                      'courseCode': 'SECJ 3553',
+                                    },
                                   );
                                 },
                               ),

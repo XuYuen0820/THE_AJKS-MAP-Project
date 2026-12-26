@@ -207,10 +207,15 @@ class _InvigilatorDashboardViewState extends State<InvigilatorDashboardView> {
                                 ),
                                 label: 'QR Scan\nAttendance',
                                 onTap: () {
-                                  ScaffoldMessenger.of(context).showSnackBar(
-                                    const SnackBar(
-                                      content: Text('QR Scan Coming Soon!'),
-                                    ),
+                                  Navigator.pushNamed(
+                                    context,
+                                    AppRouter.ocrAttendance,
+                                    arguments: {
+                                      'user': widget.viewModel.user,
+                                      'sessionId': 'exam001',
+                                      'sectionId': '5',
+                                      'courseCode': 'SECJ 3553',
+                                    },
                                   );
                                 },
                               ),

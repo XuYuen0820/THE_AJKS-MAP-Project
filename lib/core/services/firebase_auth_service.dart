@@ -1,6 +1,5 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
-import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/foundation.dart' show kIsWeb;
 
 import '../models/staff_user.dart';
@@ -20,18 +19,6 @@ class FirebaseAuthService implements AuthService {
     }
   }
 
-  bool get _isFirebaseConfigured {
-    if (Firebase.apps.isEmpty) return false;
-    try {
-      final projectId = Firebase.app().options.projectId;
-      return projectId.isNotEmpty &&
-          !projectId.contains('placeholder') &&
-          !projectId.contains('demo');
-    } catch (_) {
-      return false;
-    }
-  }
-
   @override
   Future<void> login({required String email, required String password}) async {
     final cleanEmail = email.trim().toLowerCase();
@@ -39,11 +26,6 @@ class FirebaseAuthService implements AuthService {
 
     if (cleanEmail.isEmpty || cleanPassword.isEmpty) {
       throw Exception('Email and Password cannot be empty.');
-    }
-    if (!_isFirebaseConfigured) {
-      throw Exception(
-        'Firebase is not configured. Please check your connection.',
-      );
     }
 
     try {

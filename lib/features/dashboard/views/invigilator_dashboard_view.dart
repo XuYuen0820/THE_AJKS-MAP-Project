@@ -1,13 +1,10 @@
 import 'package:flutter/material.dart';
 
-import '../../../app/dependencies.dart';
 import '../../../app/router.dart';
 import '../../../core/models/staff_user.dart';
 import '../../../core/utils/app_colors.dart';
 import '../../../core/widgets/dashboard_action_item.dart';
 import '../../../core/widgets/exora_logo.dart';
-import '../../collection_assignment/models/collection_area_assignment.dart';
-import '../../collection_assignment/services/collection_assignment_service.dart';
 import '../../hall_chat/widgets/exam_hall_overview_section.dart';
 import '../viewmodels/dashboard_viewmodel.dart';
 import 'dashboard_profile_card.dart';
@@ -28,16 +25,12 @@ class InvigilatorDashboardView extends StatefulWidget {
 }
 
 class _InvigilatorDashboardViewState extends State<InvigilatorDashboardView> {
-  List<CollectionAreaAssignment> _myAssignments = [];
-  bool _loadingAssignments = false;
-  int _examRefreshToken = 0;
-
   @override
   void initState() {
     super.initState();
     widget.viewModel.initUser(widget.user);
     widget.viewModel.refreshProfile();
-    _loadMyAssignedZones();
+    widget.viewModel.loadMyAssignedZones();
   }
 
   @override
@@ -46,35 +39,13 @@ class _InvigilatorDashboardViewState extends State<InvigilatorDashboardView> {
     super.dispose();
   }
 
-  Future<void> _loadMyAssignedZones() async {
-    setState(() => _loadingAssignments = true);
-    try {
-      final service = dependency<CollectionAssignmentService>();
-      final zones = await service.fetchAssignments(
-        examId: 'exam001',
-        currentUser: widget.viewModel.user,
-      );
-      if (mounted) {
-        setState(() => _myAssignments = zones);
-      }
-    } catch (_) {
-    } finally {
-      if (mounted) {
-        setState(() {
-          _loadingAssignments = false;
-          _examRefreshToken++;
-        });
-      }
-    }
-  }
-
   Future<void> _openMyCollectionArea({String examId = 'exam001'}) async {
     await Navigator.pushNamed(
       context,
       AppRouter.answerScriptCollection,
       arguments: {'user': widget.viewModel.user, 'examId': examId},
     );
-    _loadMyAssignedZones();
+    widget.viewModel.loadMyAssignedZones();
   }
 
   Future<void> _handleLogout() async {
@@ -285,13 +256,14 @@ class _InvigilatorDashboardViewState extends State<InvigilatorDashboardView> {
                                     ),
                                   ),
                                   InkWell(
-                                    onTap: _loadMyAssignedZones,
+                                    onTap: () =>
+                                        widget.viewModel.loadMyAssignedZones(),
                                     child: Row(
                                       children: [
                                         Icon(
                                           Icons.refresh_rounded,
                                           size: 16,
-                                          color: _loadingAssignments
+                                          color: widget.viewModel.loadingAssignments
                                               ? Colors.grey
                                               : const Color(0xFF1E1B4B),
                                         ),
@@ -310,12 +282,12 @@ class _InvigilatorDashboardViewState extends State<InvigilatorDashboardView> {
                                 ],
                               ),
                               const SizedBox(height: 8),
-                              if (_loadingAssignments)
+                              if (widget.viewModel.loadingAssignments)
                                 const Padding(
                                   padding: EdgeInsets.symmetric(vertical: 6),
                                   child: LinearProgressIndicator(),
                                 )
-                              else if (_myAssignments.isEmpty)
+                              else if (widget.viewModel.myAssignments.isEmpty)
                                 const Text(
                                   'No collection zone assigned to you yet. Tap Refresh after Lead Invigilator assigns your seats.',
                                   style: TextStyle(
@@ -324,7 +296,7 @@ class _InvigilatorDashboardViewState extends State<InvigilatorDashboardView> {
                                   ),
                                 )
                               else
-                                ..._myAssignments.map(
+                                ...widget.viewModel.myAssignments.map(
                                   (zone) => InkWell(
                                     onTap: () => _openMyCollectionArea(
                                       examId: zone.examId,
@@ -407,9 +379,9 @@ class _InvigilatorDashboardViewState extends State<InvigilatorDashboardView> {
                         const SizedBox(height: 14),
                         ExamHallOverviewSection(
                           currentUser: user,
-                          refreshToken: _examRefreshToken,
+                          refreshToken: widget.viewModel.examRefreshToken,
                           assignedRangeTextBuilder: (exam) {
-                            final zones = _myAssignments
+                            final zones = widget.viewModel.myAssignments
                                 .where((z) => z.examId == exam.examId)
                                 .toList();
                             if (zones.isEmpty) return 'Not assigned yet';
@@ -441,113 +413,6 @@ class _InvigilatorDashboardViewState extends State<InvigilatorDashboardView> {
           ),
         );
       },
-    );
-  }
-}
-
-class _InvigilatorExamCard extends StatelessWidget {
-  final String status;
-  final String courseCode;
-  final String courseTitle;
-  final String dateTime;
-  final String venue;
-  final String assignedRangeText;
-  final VoidCallback onTap;
-
-  const _InvigilatorExamCard({
-    required this.status,
-    required this.courseCode,
-    required this.courseTitle,
-    required this.dateTime,
-    required this.venue,
-    required this.assignedRangeText,
-    required this.onTap,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      width: double.infinity,
-      margin: const EdgeInsets.only(bottom: 12),
-      decoration: BoxDecoration(
-        color: Colors.white.withValues(alpha: 0.95),
-        borderRadius: BorderRadius.circular(14),
-      ),
-      child: InkWell(
-        onTap: onTap,
-        borderRadius: BorderRadius.circular(14),
-        child: Padding(
-          padding: const EdgeInsets.all(14),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  Container(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 12,
-                      vertical: 3,
-                    ),
-                    decoration: BoxDecoration(
-                      color: const Color(0xFF1D4ED8),
-                      borderRadius: BorderRadius.circular(12),
-                    ),
-                    child: Text(
-                      status,
-                      style: const TextStyle(
-                        fontSize: 11,
-                        fontWeight: FontWeight.bold,
-                        color: Colors.white,
-                      ),
-                    ),
-                  ),
-                  Text(
-                    assignedRangeText,
-                    style: const TextStyle(
-                      fontSize: 11,
-                      fontWeight: FontWeight.bold,
-                      color: AppColors.primaryBlue,
-                    ),
-                  ),
-                ],
-              ),
-              const SizedBox(height: 8),
-              Text(
-                courseCode,
-                style: const TextStyle(
-                  fontSize: 12,
-                  fontWeight: FontWeight.bold,
-                  color: AppColors.textHeadline,
-                ),
-              ),
-              Text(
-                courseTitle,
-                style: const TextStyle(
-                  fontSize: 13,
-                  fontWeight: FontWeight.bold,
-                  color: AppColors.textHeadline,
-                ),
-              ),
-              const SizedBox(height: 6),
-              Text(
-                dateTime,
-                style: const TextStyle(
-                  fontSize: 11,
-                  color: AppColors.textMuted,
-                ),
-              ),
-              Text(
-                venue,
-                style: const TextStyle(
-                  fontSize: 11,
-                  color: AppColors.textMuted,
-                ),
-              ),
-            ],
-          ),
-        ),
-      ),
     );
   }
 }

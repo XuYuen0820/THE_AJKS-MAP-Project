@@ -16,6 +16,7 @@ import '../features/hall_chat/services/firebase_hall_chat_service.dart';
 import '../features/hall_chat/services/hall_chat_service.dart';
 import '../features/hall_chat/viewmodels/hall_chat_viewmodel.dart';
 import '../features/attendance_record/services/firebase_attendance_service.dart';
+import '../features/attendance_record/viewmodels/attendance_viewmodel.dart';
 import '../features/ocr_attendance/services/ocr_attendance_service.dart';
 import '../features/ocr_attendance/viewmodels/ocr_attendance_viewmodel.dart';
 import '../features/profile/services/firebase_profile_service.dart';
@@ -52,6 +53,7 @@ void init() {
     () => DashboardViewModel(
       dependency<AuthService>(),
       dependency<ProfileService>(),
+      dependency<CollectionAssignmentService>(),
     ),
   );
   dependency.registerFactory<ProfileViewModel>(
@@ -76,6 +78,9 @@ void init() {
 
   dependency.registerLazySingleton<FirebaseAttendanceService>(
     () => FirebaseAttendanceService(),
+  );
+  dependency.registerFactory<AttendanceViewModel>(
+    () => AttendanceViewModel(dependency<FirebaseAttendanceService>()),
   );
   dependency.registerFactory<OcrAttendanceService>(
     () => OcrAttendanceService(),

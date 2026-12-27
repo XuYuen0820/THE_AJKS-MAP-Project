@@ -8,7 +8,9 @@ import '../services/firebase_attendance_service.dart';
 enum AttendanceLayoutMode { seatLayout, listLayout }
 
 class AttendanceViewModel extends ChangeNotifier {
-  final FirebaseAttendanceService _service = FirebaseAttendanceService();
+  final FirebaseAttendanceService _service;
+
+  AttendanceViewModel(this._service);
 
   String sessionId = '';
   String sectionId = '';
@@ -32,7 +34,7 @@ class AttendanceViewModel extends ChangeNotifier {
   }) {
     this.sessionId = sessionId;
     this.sectionId = sectionId;
-    this.layoutMode = initialMode;
+    layoutMode = initialMode;
     isLoading = true;
     notifyListeners();
 

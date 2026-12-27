@@ -122,14 +122,15 @@ class AppRouter {
           ),
       );
       case attendanceRecord:
-          final args = settings.arguments as Map<String, dynamic>;
-          return MaterialPageRoute(
-            builder: (_) => AttendanceRecordView(
-              user: args['user'] as StaffUser,
-              sessionId: args['sessionId'] as String,
-              sectionId: args['sectionId'] as String,
-              sectionCode: args['sectionCode'] as String,
-              courseCode: args['courseCode'] as String,
+        final args = settings.arguments as Map<String, dynamic>;
+        return MaterialPageRoute(
+          builder: (_) => AttendanceRecordView(
+            user: args['user'] as StaffUser,
+            sessionId: args['sessionId'] as String,
+            sectionId: args['sectionId'] as String,
+            sectionCode: args['sectionCode'] as String,
+            courseCode: args['courseCode'] as String,
+            viewModel: dependency(),
           ),
         );
       case ocrAttendance:

@@ -1,14 +1,11 @@
 import 'package:flutter/material.dart';
 
-import '../../../app/dependencies.dart';
 import '../../../app/router.dart';
 import '../../../core/models/staff_user.dart';
 import '../../../core/utils/app_colors.dart';
 import '../../../core/widgets/dashboard_action_item.dart';
 import '../../../core/widgets/exora_logo.dart';
 import '../../attendance_record/viewmodels/attendance_viewmodel.dart';
-import '../../collection_assignment/models/collection_area_assignment.dart';
-import '../../collection_assignment/services/collection_assignment_service.dart';
 import '../../hall_chat/widgets/exam_hall_overview_section.dart';
 import '../viewmodels/dashboard_viewmodel.dart';
 import 'dashboard_profile_card.dart';
@@ -30,16 +27,12 @@ class LeadInvigilatorDashboardView extends StatefulWidget {
 
 class _LeadInvigilatorDashboardViewState
     extends State<LeadInvigilatorDashboardView> {
-  List<CollectionAreaAssignment> _myAssignments = [];
-  bool _loadingAssignments = false;
-  int _examRefreshToken = 0;
-
   @override
   void initState() {
     super.initState();
     widget.viewModel.initUser(widget.user);
     widget.viewModel.refreshProfile();
-    _loadMyAssignedZones();
+    widget.viewModel.loadMyAssignedZones();
   }
 
   @override
@@ -48,39 +41,13 @@ class _LeadInvigilatorDashboardViewState
     super.dispose();
   }
 
-  Future<void> _loadMyAssignedZones() async {
-    setState(() => _loadingAssignments = true);
-    try {
-      final service = dependency<CollectionAssignmentService>();
-      final allZones = await service.fetchAssignments(
-        examId: 'exam001',
-        currentUser: widget.viewModel.user,
-      );
-      if (mounted) {
-        setState(() {
-          _myAssignments = allZones
-              .where((z) => z.collectorStaffId == widget.viewModel.user.staffId)
-              .toList();
-        });
-      }
-    } catch (_) {
-    } finally {
-      if (mounted) {
-        setState(() {
-          _loadingAssignments = false;
-          _examRefreshToken++;
-        });
-      }
-    }
-  }
-
   Future<void> _openScriptTracking({String examId = 'exam001'}) async {
     await Navigator.pushNamed(
       context,
       AppRouter.answerScriptCollection,
       arguments: {'user': widget.viewModel.user, 'examId': examId},
     );
-    _loadMyAssignedZones();
+    widget.viewModel.loadMyAssignedZones();
   }
 
   Future<void> _handleLogout() async {
@@ -292,13 +259,14 @@ class _LeadInvigilatorDashboardViewState
                                     ),
                                   ),
                                   InkWell(
-                                    onTap: _loadMyAssignedZones,
+                                    onTap: () =>
+                                        widget.viewModel.loadMyAssignedZones(),
                                     child: Row(
                                       children: [
                                         Icon(
                                           Icons.refresh_rounded,
                                           size: 16,
-                                          color: _loadingAssignments
+                                          color: widget.viewModel.loadingAssignments
                                               ? Colors.grey
                                               : const Color(0xFF1E1B4B),
                                         ),
@@ -317,12 +285,12 @@ class _LeadInvigilatorDashboardViewState
                                 ],
                               ),
                               const SizedBox(height: 8),
-                              if (_loadingAssignments)
+                              if (widget.viewModel.loadingAssignments)
                                 const Padding(
                                   padding: EdgeInsets.symmetric(vertical: 6),
                                   child: LinearProgressIndicator(),
                                 )
-                              else if (_myAssignments.isEmpty)
+                              else if (widget.viewModel.myAssignments.isEmpty)
                                 InkWell(
                                   onTap: () =>
                                       _openScriptTracking(examId: 'exam001'),
@@ -335,7 +303,7 @@ class _LeadInvigilatorDashboardViewState
                                   ),
                                 )
                               else
-                                ..._myAssignments.map(
+                                ...widget.viewModel.myAssignments.map(
                                   (zone) => InkWell(
                                     onTap: () => _openScriptTracking(
                                       examId: zone.examId,
@@ -418,9 +386,9 @@ class _LeadInvigilatorDashboardViewState
                         const SizedBox(height: 14),
                         ExamHallOverviewSection(
                           currentUser: user,
-                          refreshToken: _examRefreshToken,
+                          refreshToken: widget.viewModel.examRefreshToken,
                           assignedRangeTextBuilder: (exam) {
-                            final zones = _myAssignments
+                            final zones = widget.viewModel.myAssignments
                                 .where((z) => z.examId == exam.examId)
                                 .toList();
                             if (zones.isEmpty) return 'Manage Zones >';

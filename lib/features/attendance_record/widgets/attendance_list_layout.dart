@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:url_launcher/url_launcher.dart' as url_launcher;
+
 import '../models/attendance_model.dart';
 import '../../../core/utils/app_colors.dart';
 
@@ -24,10 +25,15 @@ class AttendanceListLayout extends StatelessWidget {
     } else if (!formatted.startsWith('60')) {
       formatted = '60$formatted';
     }
-    final url = Uri.parse('https://wa.me/$formatted?text=Hello $name, I am your invigilator.');
-    
+    final url = Uri.parse(
+      'https://wa.me/$formatted?text=Hello $name, I am your invigilator.',
+    );
+
     if (await url_launcher.canLaunchUrl(url)) {
-      await url_launcher.launchUrl(url, mode: url_launcher.LaunchMode.externalApplication);
+      await url_launcher.launchUrl(
+        url,
+        mode: url_launcher.LaunchMode.externalApplication,
+      );
     }
   }
 
@@ -42,7 +48,12 @@ class AttendanceListLayout extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     if (records.isEmpty) {
-      return const Center(child: Text('No students found.', style: TextStyle(color: Colors.white)));
+      return const Center(
+        child: Text(
+          'No students found.',
+          style: TextStyle(color: Colors.white),
+        ),
+      );
     }
 
     final sortedRecords = List<AttendanceRecord>.from(records)
@@ -56,10 +67,12 @@ class AttendanceListLayout extends StatelessWidget {
       itemBuilder: (context, index) {
         final record = sortedRecords[index];
         final isPresent = record.isPresent;
-        
+
         final cardBgColor = isPresent ? const Color(0xFF4ADE80) : Colors.white;
         final textColor = isPresent ? const Color(0xFF111827) : Colors.black;
-        final subtitleColor = isPresent ? const Color(0xFF374151) : AppColors.textMuted;
+        final subtitleColor = isPresent
+            ? const Color(0xFF374151)
+            : AppColors.textMuted;
 
         return GestureDetector(
           onTap: canEdit ? () => onTapRecord(record) : null,
@@ -86,47 +99,84 @@ class AttendanceListLayout extends StatelessWidget {
                   child: Column(
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
-                      const Text('SEAT', style: TextStyle(color: Colors.white70, fontSize: 8, fontWeight: FontWeight.bold)),
+                      const Text(
+                        'SEAT',
+                        style: TextStyle(
+                          color: Colors.white70,
+                          fontSize: 8,
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
                       Text(
-                        record.rawSeatNumber.toString(), 
-                        style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 14),
+                        record.rawSeatNumber.toString().padLeft(2, '0'),
+                        style: const TextStyle(
+                          color: Colors.white,
+                          fontWeight: FontWeight.bold,
+                          fontSize: 14,
+                        ),
                       ),
                     ],
                   ),
                 ),
                 const SizedBox(width: 12),
-                
                 Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
                         record.name.toUpperCase(),
-                        style: TextStyle(fontSize: 13, fontWeight: FontWeight.bold, color: textColor),
+                        style: TextStyle(
+                          fontSize: 13,
+                          fontWeight: FontWeight.bold,
+                          color: textColor,
+                        ),
                         overflow: TextOverflow.ellipsis,
                       ),
                       const SizedBox(height: 2),
                       Text(
                         '${record.matricNumber} | SEC ${record.section} | ${record.phoneNumber}',
-                        style: TextStyle(fontSize: 10, color: subtitleColor, fontWeight: FontWeight.w500),
+                        style: TextStyle(
+                          fontSize: 10,
+                          color: subtitleColor,
+                          fontWeight: FontWeight.w500,
+                        ),
                         overflow: TextOverflow.ellipsis,
                       ),
                     ],
                   ),
                 ),
-
                 if (isPresent)
                   Text(
                     _formatTime(record.updatedAt),
-                    style: const TextStyle(fontSize: 11, fontWeight: FontWeight.bold, color: Color(0xFF065F46)),
+                    style: const TextStyle(
+                      fontSize: 11,
+                      fontWeight: FontWeight.bold,
+                      color: Color(0xFF065F46),
+                    ),
                   )
                 else ...[
                   if (!isAdmin)
                     IconButton(
-                      icon: const Icon(Icons.chat_bubble_outline, color: Color(0xFF312E81), size: 20),
-                      onPressed: record.phoneNumber.isEmpty ? null : () => _launchWhatsApp(record.phoneNumber, record.name),
+                      icon: const Icon(
+                        Icons.chat_bubble_outline,
+                        color: Color(0xFF312E81),
+                        size: 20,
+                      ),
+                      onPressed: record.phoneNumber.isEmpty
+                          ? null
+                          : () => _launchWhatsApp(
+                              record.phoneNumber,
+                              record.name,
+                            ),
                     ),
-                  const Text('ABSENT', style: TextStyle(fontSize: 11, fontWeight: FontWeight.bold, color: Color(0xFFDC2626))),
+                  const Text(
+                    'ABSENT',
+                    style: TextStyle(
+                      fontSize: 11,
+                      fontWeight: FontWeight.bold,
+                      color: Color(0xFFDC2626),
+                    ),
+                  ),
                 ],
               ],
             ),

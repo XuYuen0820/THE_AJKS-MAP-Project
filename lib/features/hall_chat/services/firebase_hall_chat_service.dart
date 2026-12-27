@@ -71,9 +71,7 @@ class FirebaseHallChatService implements HallChatService {
               : '$existing, ${item.formattedRange}';
         }
       }
-    } catch (_) {
-      // Optional zone decoration; ignore if assignments cannot be loaded.
-    }
+    } catch (_) {}
 
     final members = <HallChatMember>[];
     for (final staffId in assignedStaffIds) {
@@ -100,7 +98,9 @@ class FirebaseHallChatService implements HallChatService {
       return 3;
     }
 
-    members.sort((a, b) => roleRank(a.user.role).compareTo(roleRank(b.user.role)));
+    members.sort(
+      (a, b) => roleRank(a.user.role).compareTo(roleRank(b.user.role)),
+    );
     return members;
   }
 

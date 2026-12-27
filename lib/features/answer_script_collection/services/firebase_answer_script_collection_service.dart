@@ -11,7 +11,27 @@ class FirebaseAnswerScriptCollectionService
   Future<ScriptExamInfo?> fetchExamInfo(String examId) async {
     final doc = await _firestore.collection('exams').doc(examId).get();
     if (!doc.exists || doc.data() == null) return null;
-    return ScriptExamInfo.fromMap(doc.data()!, doc.id);
+
+    final examData = Map<String, dynamic>.from(doc.data()!);
+    final hallType = (examData['hallType'] ?? '')
+        .toString()
+        .trim()
+        .toUpperCase();
+
+    if (hallType.isNotEmpty) {
+      final hallDoc = await _firestore
+          .collection('exam_halls')
+          .doc(hallType)
+          .get();
+      if (hallDoc.exists && hallDoc.data() != null) {
+        final hallData = hallDoc.data()!;
+        examData['seatRows'] ??= hallData['seatRows'];
+        examData['seatColumns'] ??= hallData['seatColumns'];
+        examData['aisleAfterRows'] ??= hallData['aisleAfterRows'];
+      }
+    }
+
+    return ScriptExamInfo.fromMap(examData, doc.id);
   }
 
   @override

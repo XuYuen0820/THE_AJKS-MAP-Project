@@ -10,13 +10,13 @@ class AnswerScriptCollectionViewModel extends ChangeNotifier {
   AnswerScriptCollectionViewModel(this._service);
 
   late StaffUser currentUser;
-  String examId = 'exam001';
+  String examId = 'exam003';
 
   ScriptExamInfo? examInfo;
   List<ScriptZoneAssignment> myAssignments = [];
   List<ScriptSeatStudent> _allStudents = [];
 
-  String selectedSection = 'ALL';
+  String selectedSection = '';
   bool isLoading = false;
   String? errorMessage;
   final Set<String> _updatingStudentIds = {};
@@ -28,26 +28,86 @@ class AnswerScriptCollectionViewModel extends ChangeNotifier {
 
   bool get canViewAllSections => isAdmin || isLeadInvigilator;
 
+  bool get isDKHall => (examInfo?.hallType ?? '').toUpperCase() == 'DK';
+
+  bool get isOngoingExam => (examInfo?.canAssignSeats ?? false) || isDKHall;
+
+  bool get isDKAllTab => isDKHall && selectedSection == 'DK_ALL';
+
   bool get isAssignedZoneTab =>
-      isLeadInvigilator && selectedSection == 'ASSIGNED';
+      (isLeadInvigilator || !canViewAllSections) &&
+      selectedSection == 'ASSIGNED';
 
   bool get canSubmitScripts => !isAdmin;
 
-  void init({required StaffUser user, String targetExamId = 'exam001'}) {
+  /// Reads the assigned section for non-lead invigilators on upcoming BT/MPK exams
+  /// directly from Firestore's `sectionInvigilators` map.
+  String? get assignedSectionForUser {
+    if (canViewAllSections || isOngoingExam) return null;
+
+    final map = examInfo?.sectionInvigilators;
+    if (map == null || map.isEmpty) return null;
+
+    final myStaffId = currentUser.staffId.trim();
+    for (final entry in map.entries) {
+      if (entry.value.trim() == myStaffId) {
+        return entry.key;
+      }
+    }
+    return null;
+  }
+
+  Set<int>? get visibleSeatFilter {
+    if (isOngoingExam && (!canViewAllSections || isAssignedZoneTab)) {
+      final seats = <int>{};
+      for (final z in myAssignments) {
+        for (int s = z.seatStart; s <= z.seatEnd; s++) {
+          seats.add(s);
+        }
+      }
+      return seats;
+    }
+    return null;
+  }
+
+  void init({required StaffUser user, String targetExamId = 'exam003'}) {
     currentUser = user;
     examId = targetExamId;
   }
 
+  String _normalizeSection(String raw) {
+    final trimmed = raw.trim();
+    final digits = trimmed.replaceAll(RegExp(r'[^0-9]'), '');
+    if (digits.isNotEmpty) {
+      final numVal = int.tryParse(digits);
+      if (numVal != null) return numVal.toString();
+    }
+    return trimmed;
+  }
+
+  /// Only returns the sections declared on the exam document itself
+  /// (so e.g. BT 1 "5, 6" never leaks stray Section 3/4 student records).
   List<String> get availableSections {
     final set = <String>{};
-    if (examInfo != null && examInfo!.section.isNotEmpty) {
+    if (examInfo != null && examInfo!.section.trim().isNotEmpty) {
       for (final part in examInfo!.section.split(',')) {
-        final clean = part.trim();
-        if (clean.isNotEmpty) set.add(clean);
+        final normalized = _normalizeSection(part);
+        if (normalized.isNotEmpty) set.add(normalized);
       }
+      final list = set.toList()
+        ..sort((a, b) {
+          final na = int.tryParse(a);
+          final nb = int.tryParse(b);
+          if (na != null && nb != null) return na.compareTo(nb);
+          return a.compareTo(b);
+        });
+      return list;
     }
+
+    // Fallback only if examInfo.section is empty
     for (final s in _allStudents) {
-      if (s.section.isNotEmpty) set.add(s.section.trim());
+      final normalized = _normalizeSection(s.section);
+      if (normalized.isNotEmpty) set.add(normalized);
     }
     final list = set.toList()..sort();
     return list;
@@ -59,20 +119,44 @@ class AnswerScriptCollectionViewModel extends ChangeNotifier {
   }
 
   List<ScriptSeatStudent> get visibleStudents {
-    if (!canViewAllSections || isAssignedZoneTab) {
-      if (myAssignments.isEmpty) return [];
+    // 1. Lead Invigilator & Admin: unchanged
+    if (canViewAllSections) {
+      if (isAssignedZoneTab) {
+        if (myAssignments.isEmpty) return [];
+        return _allStudents
+            .where(
+              (s) => myAssignments.any((a) => a.containsSeat(s.seatNumber)),
+            )
+            .toList();
+      }
+      if (isDKAllTab || selectedSection.isEmpty) return _allStudents;
+      final target = _normalizeSection(selectedSection);
       return _allStudents
-          .where((s) => myAssignments.any((a) => a.containsSeat(s.seatNumber)))
+          .where((s) => _normalizeSection(s.section) == target)
           .toList();
     }
-    if (selectedSection == 'ALL') return _allStudents;
+
+    // 2. Non-lead Invigilator on Upcoming BT/MPK: show assigned section only
+    if (!isOngoingExam) {
+      final assignedSec = assignedSectionForUser;
+      if (assignedSec != null) {
+        final target = _normalizeSection(assignedSec);
+        return _allStudents
+            .where((s) => _normalizeSection(s.section) == target)
+            .toList();
+      }
+      return [];
+    }
+
+    // 3. Non-lead Invigilator on Ongoing DK: show assigned collection zone
+    if (myAssignments.isEmpty) return [];
     return _allStudents
-        .where((s) => s.section.trim() == selectedSection)
+        .where((s) => myAssignments.any((a) => a.containsSeat(s.seatNumber)))
         .toList();
   }
 
   int get seatStart {
-    if (!canViewAllSections || isAssignedZoneTab) {
+    if (isOngoingExam && (!canViewAllSections || isAssignedZoneTab)) {
       if (myAssignments.isEmpty) return 1;
       return myAssignments
           .map((a) => a.seatStart)
@@ -87,7 +171,7 @@ class AnswerScriptCollectionViewModel extends ChangeNotifier {
   }
 
   int get seatEnd {
-    if (!canViewAllSections || isAssignedZoneTab) {
+    if (isOngoingExam && (!canViewAllSections || isAssignedZoneTab)) {
       if (myAssignments.isEmpty) return 0;
       return myAssignments
           .map((a) => a.seatEnd)
@@ -102,7 +186,7 @@ class AnswerScriptCollectionViewModel extends ChangeNotifier {
   }
 
   int get totalVisibleSeats {
-    if (!canViewAllSections || isAssignedZoneTab) {
+    if (isOngoingExam && (!canViewAllSections || isAssignedZoneTab)) {
       return myAssignments.fold(
         0,
         (sum, zone) => sum + (zone.seatEnd - zone.seatStart + 1),
@@ -121,7 +205,7 @@ class AnswerScriptCollectionViewModel extends ChangeNotifier {
   }
 
   bool isSeatVisible(int seatNumber) {
-    if (!canViewAllSections || isAssignedZoneTab) {
+    if (isOngoingExam && (!canViewAllSections || isAssignedZoneTab)) {
       return myAssignments.any((a) => a.containsSeat(seatNumber));
     }
     return seatNumber >= seatStart && seatNumber <= seatEnd;
@@ -158,6 +242,22 @@ class AnswerScriptCollectionViewModel extends ChangeNotifier {
         myAssignments = [];
       }
       _allStudents = await _service.fetchExamStudents(examId);
+
+      if (isDKHall) {
+        if (!canViewAllSections) {
+          selectedSection = 'ASSIGNED';
+        } else if (selectedSection != 'DK_ALL' &&
+            selectedSection != 'ASSIGNED') {
+          selectedSection = 'DK_ALL';
+        }
+      } else if (canViewAllSections &&
+          availableSections.isNotEmpty &&
+          selectedSection != 'ASSIGNED' &&
+          !availableSections.contains(selectedSection)) {
+        selectedSection = availableSections.first;
+      } else if (!canViewAllSections && assignedSectionForUser != null) {
+        selectedSection = assignedSectionForUser!;
+      }
     } catch (e) {
       errorMessage = e.toString().replaceFirst('Exception: ', '');
     } finally {

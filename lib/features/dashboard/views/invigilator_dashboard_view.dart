@@ -28,6 +28,8 @@ class InvigilatorDashboardView extends StatefulWidget {
 }
 
 class _InvigilatorDashboardViewState extends State<InvigilatorDashboardView> {
+  static const String _ongoingExamId = 'exam003';
+
   List<CollectionAreaAssignment> _myAssignments = [];
   bool _loadingAssignments = false;
   int _examRefreshToken = 0;
@@ -50,12 +52,21 @@ class _InvigilatorDashboardViewState extends State<InvigilatorDashboardView> {
     setState(() => _loadingAssignments = true);
     try {
       final service = dependency<CollectionAssignmentService>();
-      final zones = await service.fetchAssignments(
-        examId: 'exam001',
+      final allZones = await service.fetchAssignments(
+        examId: _ongoingExamId,
         currentUser: widget.viewModel.user,
       );
       if (mounted) {
-        setState(() => _myAssignments = zones);
+        final myStaffId = widget.viewModel.user.staffId;
+        setState(() {
+          _myAssignments = allZones
+              .where(
+                (z) =>
+                    z.examId == _ongoingExamId &&
+                    z.collectorStaffId == myStaffId,
+              )
+              .toList();
+        });
       }
     } catch (_) {
     } finally {
@@ -68,7 +79,7 @@ class _InvigilatorDashboardViewState extends State<InvigilatorDashboardView> {
     }
   }
 
-  Future<void> _openMyCollectionArea({String examId = 'exam001'}) async {
+  Future<void> _openMyCollectionArea({String examId = _ongoingExamId}) async {
     await Navigator.pushNamed(
       context,
       AppRouter.answerScriptCollection,
@@ -224,16 +235,15 @@ class _InvigilatorDashboardViewState extends State<InvigilatorDashboardView> {
                                 ),
                                 label: 'Attendance\nRecord',
                                 onTap: () {
-                                  // THIS IS THE FIX:
                                   Navigator.pushNamed(
                                     context,
                                     AppRouter.attendanceRecord,
                                     arguments: {
                                       'user': widget.viewModel.user,
-                                      'sessionId': 'exam001',
-                                      'sectionId': '5',
-                                      'sectionCode': '05',
-                                      'courseCode': 'SECJ 3553',
+                                      'sessionId': _ongoingExamId,
+                                      'sectionId': '1',
+                                      'sectionCode': '01',
+                                      'courseCode': 'SECV 3104',
                                     },
                                   );
                                 },
@@ -247,8 +257,9 @@ class _InvigilatorDashboardViewState extends State<InvigilatorDashboardView> {
                                   size: 28,
                                 ),
                                 label: 'Answer Script\nTracking',
-                                onTap: () =>
-                                    _openMyCollectionArea(examId: 'exam001'),
+                                onTap: () => _openMyCollectionArea(
+                                  examId: _ongoingExamId,
+                                ),
                               ),
                             ),
                           ],
@@ -367,41 +378,10 @@ class _InvigilatorDashboardViewState extends State<InvigilatorDashboardView> {
                           ),
                         ),
                         const SizedBox(height: 24),
-
-                        Row(
-                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                          children: [
-                            const Text(
-                              'Exam Hall',
-                              style: TextStyle(
-                                fontSize: 18,
-                                fontWeight: FontWeight.bold,
-                                color: Colors.white,
-                              ),
-                            ),
-                            Container(
-                              padding: const EdgeInsets.symmetric(
-                                horizontal: 14,
-                                vertical: 5,
-                              ),
-                              decoration: BoxDecoration(
-                                color: Colors.white,
-                                borderRadius: BorderRadius.circular(20),
-                              ),
-                              child: Text(
-                                user.role.toUpperCase(),
-                                style: const TextStyle(
-                                  fontSize: 11,
-                                  fontWeight: FontWeight.bold,
-                                  color: Color(0xFF1E1B4B),
-                                ),
-                              ),
-                            ),
-                          ],
-                        ),
-                        const SizedBox(height: 14),
                         ExamHallOverviewSection(
                           currentUser: user,
+                          showAllExams: true,
+                          roleBadgeText: user.role.toUpperCase(),
                           refreshToken: _examRefreshToken,
                           assignedRangeTextBuilder: (exam) {
                             final zones = _myAssignments
@@ -436,113 +416,6 @@ class _InvigilatorDashboardViewState extends State<InvigilatorDashboardView> {
           ),
         );
       },
-    );
-  }
-}
-
-class _InvigilatorExamCard extends StatelessWidget {
-  final String status;
-  final String courseCode;
-  final String courseTitle;
-  final String dateTime;
-  final String venue;
-  final String assignedRangeText;
-  final VoidCallback onTap;
-
-  const _InvigilatorExamCard({
-    required this.status,
-    required this.courseCode,
-    required this.courseTitle,
-    required this.dateTime,
-    required this.venue,
-    required this.assignedRangeText,
-    required this.onTap,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      width: double.infinity,
-      margin: const EdgeInsets.only(bottom: 12),
-      decoration: BoxDecoration(
-        color: Colors.white.withValues(alpha: 0.95),
-        borderRadius: BorderRadius.circular(14),
-      ),
-      child: InkWell(
-        onTap: onTap,
-        borderRadius: BorderRadius.circular(14),
-        child: Padding(
-          padding: const EdgeInsets.all(14),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  Container(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 12,
-                      vertical: 3,
-                    ),
-                    decoration: BoxDecoration(
-                      color: const Color(0xFF1D4ED8),
-                      borderRadius: BorderRadius.circular(12),
-                    ),
-                    child: Text(
-                      status,
-                      style: const TextStyle(
-                        fontSize: 11,
-                        fontWeight: FontWeight.bold,
-                        color: Colors.white,
-                      ),
-                    ),
-                  ),
-                  Text(
-                    assignedRangeText,
-                    style: const TextStyle(
-                      fontSize: 11,
-                      fontWeight: FontWeight.bold,
-                      color: AppColors.primaryBlue,
-                    ),
-                  ),
-                ],
-              ),
-              const SizedBox(height: 8),
-              Text(
-                courseCode,
-                style: const TextStyle(
-                  fontSize: 12,
-                  fontWeight: FontWeight.bold,
-                  color: AppColors.textHeadline,
-                ),
-              ),
-              Text(
-                courseTitle,
-                style: const TextStyle(
-                  fontSize: 13,
-                  fontWeight: FontWeight.bold,
-                  color: AppColors.textHeadline,
-                ),
-              ),
-              const SizedBox(height: 6),
-              Text(
-                dateTime,
-                style: const TextStyle(
-                  fontSize: 11,
-                  color: AppColors.textMuted,
-                ),
-              ),
-              Text(
-                venue,
-                style: const TextStyle(
-                  fontSize: 11,
-                  color: AppColors.textMuted,
-                ),
-              ),
-            ],
-          ),
-        ),
-      ),
     );
   }
 }

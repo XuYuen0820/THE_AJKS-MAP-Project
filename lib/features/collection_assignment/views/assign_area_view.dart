@@ -4,6 +4,7 @@ import '../../../core/models/staff_user.dart';
 import '../../../core/utils/app_colors.dart';
 import '../../../core/widgets/custom_button.dart';
 import '../../../core/widgets/custom_text_field.dart';
+import '../../../core/widgets/exam_seat_grid.dart';
 import '../../../core/widgets/exora_logo.dart';
 import '../viewmodels/collection_assignment_viewmodel.dart';
 
@@ -62,18 +63,6 @@ class _AssignAreaViewState extends State<AssignAreaView> {
     _seatStartController.dispose();
     _seatEndController.dispose();
     super.dispose();
-  }
-
-  int _seatNumberAtGridPosition({
-    required int rowFromTop,
-    required int colFromLeft,
-    required int rowsPerCol,
-    required int startSeat,
-  }) {
-    const int numCols = 5;
-    final int colFromRight = (numCols - 1) - colFromLeft;
-    final int rowFromBottom = (rowsPerCol - 1) - rowFromTop;
-    return startSeat + (colFromRight * rowsPerCol) + rowFromBottom;
   }
 
   void _onSeatTapped(int seatNum) {
@@ -151,6 +140,42 @@ class _AssignAreaViewState extends State<AssignAreaView> {
     }
   }
 
+  Map<int, ExamSeatItemData> _buildSeatMap(
+    CollectionAssignmentViewModel vm,
+    int minSeat,
+    int maxSeat,
+    int? previewStart,
+    int? previewEnd,
+  ) {
+    final Map<int, ExamSeatItemData> map = {};
+    for (int seatNum = minSeat; seatNum <= maxSeat; seatNum++) {
+      final isTaken = vm.getAssignmentForSeat(seatNum) != null;
+      final isPreviewSelected =
+          !isTaken &&
+          previewStart != null &&
+          ((previewEnd != null &&
+                  seatNum >= previewStart &&
+                  seatNum <= previewEnd) ||
+              (previewEnd == null && seatNum == previewStart));
+
+      Color fill = const Color(0xFFF3F4F6);
+      if (isTaken) {
+        fill = const Color(0xFFD9D6FE);
+      } else if (isPreviewSelected) {
+        fill = const Color(0xFF86EFAC);
+      }
+
+      map[seatNum] = ExamSeatItemData(
+        seatNumber: seatNum,
+        label: 'S${seatNum.toString().padLeft(2, '0')}',
+        fillColor: fill,
+        borderColor: isTaken ? Colors.grey : const Color(0xFF111827),
+        textColor: isTaken ? Colors.black54 : const Color(0xFF111827),
+      );
+    }
+    return map;
+  }
+
   @override
   Widget build(BuildContext context) {
     return ListenableBuilder(
@@ -160,11 +185,10 @@ class _AssignAreaViewState extends State<AssignAreaView> {
         final exam = vm.examInfo;
         final minSeat = vm.displaySeatStart;
         final maxSeat = vm.displaySeatEnd;
-        final totalSeats = ((maxSeat - minSeat) + 1).clamp(1, 300);
 
-        const int numCols = 5;
-        final int rowsPerCol = (totalSeats / numCols).ceil();
-        final int aisleAfterRow = (rowsPerCol * 0.625).round() - 1;
+        final int rows = exam?.seatRows ?? 10;
+        final int cols = exam?.seatColumns ?? 6;
+        final List<int> aisles = exam?.aisleAfterRows ?? const [5];
 
         final previewStart = int.tryParse(_seatStartController.text.trim());
         final previewEnd = int.tryParse(_seatEndController.text.trim());
@@ -206,7 +230,6 @@ class _AssignAreaViewState extends State<AssignAreaView> {
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          // Top Header
                           Row(
                             mainAxisAlignment: MainAxisAlignment.spaceBetween,
                             children: [
@@ -281,7 +304,6 @@ class _AssignAreaViewState extends State<AssignAreaView> {
                           ),
                           const SizedBox(height: 14),
 
-                          // Assignment Input Card
                           Container(
                             width: double.infinity,
                             padding: const EdgeInsets.all(18),
@@ -521,125 +543,19 @@ class _AssignAreaViewState extends State<AssignAreaView> {
                                   ],
                                 ),
                                 const SizedBox(height: 12),
-
-                                Column(
-                                  children: List.generate(rowsPerCol, (
-                                    rowIndex,
-                                  ) {
-                                    return Padding(
-                                      padding: EdgeInsets.only(
-                                        bottom: rowIndex == aisleAfterRow
-                                            ? 16.0
-                                            : 8.0,
-                                      ),
-                                      child: Row(
-                                        mainAxisAlignment:
-                                            MainAxisAlignment.spaceBetween,
-                                        children: List.generate(numCols, (
-                                          colIndex,
-                                        ) {
-                                          final seatNum =
-                                              _seatNumberAtGridPosition(
-                                                rowFromTop: rowIndex,
-                                                colFromLeft: colIndex,
-                                                rowsPerCol: rowsPerCol,
-                                                startSeat: minSeat,
-                                              );
-
-                                          if (seatNum > maxSeat) {
-                                            return const Expanded(
-                                              child: SizedBox(),
-                                            );
-                                          }
-
-                                          final existingAssignment = vm
-                                              .getAssignmentForSeat(seatNum);
-                                          final isTaken =
-                                              existingAssignment != null;
-
-                                          final isPreviewSelected =
-                                              !isTaken &&
-                                              previewStart != null &&
-                                              ((previewEnd != null &&
-                                                      seatNum >= previewStart &&
-                                                      seatNum <= previewEnd) ||
-                                                  (previewEnd == null &&
-                                                      seatNum == previewStart));
-
-                                          Color fill = const Color(0xFFF3F4F6);
-                                          if (isTaken) {
-                                            fill = const Color(0xFFD9D6FE);
-                                          } else if (isPreviewSelected) {
-                                            fill = const Color(0xFF86EFAC);
-                                          }
-
-                                          return Expanded(
-                                            child: GestureDetector(
-                                              onTap: () =>
-                                                  _onSeatTapped(seatNum),
-                                              child: Column(
-                                                mainAxisSize: MainAxisSize.min,
-                                                children: [
-                                                  Container(
-                                                    width: 18,
-                                                    height: 18,
-                                                    decoration: BoxDecoration(
-                                                      shape: BoxShape.circle,
-                                                      color: fill,
-                                                      border: Border.all(
-                                                        color: isTaken
-                                                            ? Colors.grey
-                                                            : const Color(
-                                                                0xFF111827,
-                                                              ),
-                                                        width: 1.3,
-                                                      ),
-                                                    ),
-                                                  ),
-                                                  const SizedBox(height: 2),
-                                                  Container(
-                                                    padding:
-                                                        const EdgeInsets.symmetric(
-                                                          horizontal: 7,
-                                                          vertical: 2,
-                                                        ),
-                                                    decoration: BoxDecoration(
-                                                      color: fill,
-                                                      borderRadius:
-                                                          BorderRadius.circular(
-                                                            4,
-                                                          ),
-                                                      border: Border.all(
-                                                        color: isTaken
-                                                            ? Colors.grey
-                                                            : const Color(
-                                                                0xFF111827,
-                                                              ),
-                                                        width: 1.3,
-                                                      ),
-                                                    ),
-                                                    child: Text(
-                                                      'S${seatNum.toString().padLeft(2, '0')}',
-                                                      style: TextStyle(
-                                                        fontSize: 10,
-                                                        fontWeight:
-                                                            FontWeight.bold,
-                                                        color: isTaken
-                                                            ? Colors.black54
-                                                            : const Color(
-                                                                0xFF111827,
-                                                              ),
-                                                      ),
-                                                    ),
-                                                  ),
-                                                ],
-                                              ),
-                                            ),
-                                          );
-                                        }),
-                                      ),
-                                    );
-                                  }),
+                                ExamSeatGrid(
+                                  rows: rows,
+                                  columns: cols,
+                                  startSeat: minSeat,
+                                  aisleAfterRows: aisles,
+                                  seatDataMap: _buildSeatMap(
+                                    vm,
+                                    minSeat,
+                                    maxSeat,
+                                    previewStart,
+                                    previewEnd,
+                                  ),
+                                  onSeatTap: _onSeatTapped,
                                 ),
                               ],
                             ),

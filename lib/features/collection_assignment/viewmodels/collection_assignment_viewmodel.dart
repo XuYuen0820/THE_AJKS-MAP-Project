@@ -59,7 +59,6 @@ class CollectionAssignmentViewModel extends ChangeNotifier {
     return list;
   }
 
-  /// Students filtered by role and active section/zone tab
   List<SeatStudent> get filteredStudents {
     if (!isSupervisor || selectedSection == 'MY_ZONE') {
       final zones = activeZoneAssignments;

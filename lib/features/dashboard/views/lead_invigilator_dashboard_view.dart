@@ -30,6 +30,8 @@ class LeadInvigilatorDashboardView extends StatefulWidget {
 
 class _LeadInvigilatorDashboardViewState
     extends State<LeadInvigilatorDashboardView> {
+  static const String _ongoingExamId = 'exam003';
+
   List<CollectionAreaAssignment> _myAssignments = [];
   bool _loadingAssignments = false;
   int _examRefreshToken = 0;
@@ -53,7 +55,7 @@ class _LeadInvigilatorDashboardViewState
     try {
       final service = dependency<CollectionAssignmentService>();
       final allZones = await service.fetchAssignments(
-        examId: 'exam001',
+        examId: _ongoingExamId,
         currentUser: widget.viewModel.user,
       );
       if (mounted) {
@@ -74,7 +76,7 @@ class _LeadInvigilatorDashboardViewState
     }
   }
 
-  Future<void> _openScriptTracking({String examId = 'exam001'}) async {
+  Future<void> _openScriptTracking({String examId = _ongoingExamId}) async {
     await Navigator.pushNamed(
       context,
       AppRouter.answerScriptCollection,
@@ -235,9 +237,9 @@ class _LeadInvigilatorDashboardViewState
                                     AppRouter.attendanceRecord,
                                     arguments: {
                                       'user': widget.user,
-                                      'sessionId': 'exam001',
-                                      'sectionId': '5',
-                                      'sectionCode': '05',
+                                      'sessionId': _ongoingExamId,
+                                      'sectionId': '1',
+                                      'sectionCode': '01',
                                       'courseCode': 'SECJ 3553',
                                       'initialMode':
                                           AttendanceLayoutMode.seatLayout,
@@ -255,7 +257,7 @@ class _LeadInvigilatorDashboardViewState
                                 ),
                                 label: 'Answer Script\nTracking',
                                 onTap: () =>
-                                    _openScriptTracking(examId: 'exam001'),
+                                    _openScriptTracking(examId: _ongoingExamId),
                               ),
                             ),
                           ],
@@ -319,8 +321,9 @@ class _LeadInvigilatorDashboardViewState
                                 )
                               else if (_myAssignments.isEmpty)
                                 InkWell(
-                                  onTap: () =>
-                                      _openScriptTracking(examId: 'exam001'),
+                                  onTap: () => _openScriptTracking(
+                                    examId: _ongoingExamId,
+                                  ),
                                   child: const Text(
                                     'No personal collection zone assigned to you yet. Tap here to assign zones.',
                                     style: TextStyle(
@@ -378,41 +381,10 @@ class _LeadInvigilatorDashboardViewState
                           ),
                         ),
                         const SizedBox(height: 24),
-
-                        Row(
-                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                          children: [
-                            const Text(
-                              'Exam Hall',
-                              style: TextStyle(
-                                fontSize: 18,
-                                fontWeight: FontWeight.bold,
-                                color: Colors.white,
-                              ),
-                            ),
-                            Container(
-                              padding: const EdgeInsets.symmetric(
-                                horizontal: 14,
-                                vertical: 5,
-                              ),
-                              decoration: BoxDecoration(
-                                color: Colors.white,
-                                borderRadius: BorderRadius.circular(20),
-                              ),
-                              child: const Text(
-                                'LEAD INVIGILATOR',
-                                style: TextStyle(
-                                  fontSize: 11,
-                                  fontWeight: FontWeight.bold,
-                                  color: Color(0xFF1E1B4B),
-                                ),
-                              ),
-                            ),
-                          ],
-                        ),
-                        const SizedBox(height: 14),
                         ExamHallOverviewSection(
                           currentUser: user,
+                          showAllExams: true,
+                          roleBadgeText: 'LEAD INVIGILATOR',
                           refreshToken: _examRefreshToken,
                           assignedRangeTextBuilder: (exam) {
                             final zones = _myAssignments

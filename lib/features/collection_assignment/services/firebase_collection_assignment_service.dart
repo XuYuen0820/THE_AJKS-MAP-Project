@@ -8,7 +8,6 @@ class FirebaseCollectionAssignmentService
     implements CollectionAssignmentService {
   final FirebaseFirestore _firestore = FirebaseFirestore.instance;
 
-  /// Restrict Collection Area Assignment to only the 4 active team accounts.
   static const Set<String> _allowedStaffNames = {
     'AW XU YUEN',
     'JOYCE PUYANG MAURICE UTAP',
@@ -26,7 +25,27 @@ class FirebaseCollectionAssignmentService
     if (!doc.exists || doc.data() == null) {
       throw Exception('Exam session "$examId" was not found in Firebase.');
     }
-    return ExamSessionInfo.fromMap(doc.data()!, doc.id);
+
+    final examData = Map<String, dynamic>.from(doc.data()!);
+    final hallType = (examData['hallType'] ?? '')
+        .toString()
+        .trim()
+        .toUpperCase();
+
+    if (hallType.isNotEmpty) {
+      final hallDoc = await _firestore
+          .collection('exam_halls')
+          .doc(hallType)
+          .get();
+      if (hallDoc.exists && hallDoc.data() != null) {
+        final hallData = hallDoc.data()!;
+        examData['seatRows'] ??= hallData['seatRows'];
+        examData['seatColumns'] ??= hallData['seatColumns'];
+        examData['aisleAfterRows'] ??= hallData['aisleAfterRows'];
+      }
+    }
+
+    return ExamSessionInfo.fromMap(examData, doc.id);
   }
 
   @override
@@ -117,7 +136,6 @@ class FirebaseCollectionAssignmentService
       }
     }
 
-    // Use a deterministic document ID to prevent duplicate documents on double-taps
     final docId =
         '${assignment.examId}_${assignment.collectorStaffId}_${assignment.seatStart}_${assignment.seatEnd}';
     await _firestore

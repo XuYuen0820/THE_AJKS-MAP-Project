@@ -14,15 +14,28 @@ class AttendanceViewModel extends ChangeNotifier {
   String sectionId = '';
 
   bool isLoading = true;
+  bool _layoutLoaded = false;
+  bool _attendanceLoaded = false;
   String? error;
   List<AttendanceRecord> allRecords = [];
   AttendanceLayoutMode layoutMode = AttendanceLayoutMode.seatLayout;
 
-  String selectedSection = 'ALL';
+  String selectedSection = '';
   List<String> availableSections = [];
   String searchQuery = '';
 
+  String hallType = 'BT';
+  int examRows = 10;
+  int examColumns = 7;
+  List<int> aisleAfterRows = const [];
+  List<int> aisleAfterColumns = const [1, 4];
+
   StreamSubscription<List<AttendanceRecord>>? _subscription;
+
+  bool get isDKHall => hallType.toUpperCase() == 'DK';
+
+  /// Only ongoing DK exams can have attendance marked/updated.
+  bool get isOngoingExam => isDKHall;
 
   void init({
     required String sessionId,
@@ -32,11 +45,66 @@ class AttendanceViewModel extends ChangeNotifier {
   }) {
     this.sessionId = sessionId;
     this.sectionId = sectionId;
-    this.layoutMode = initialMode;
+    layoutMode = initialMode;
     isLoading = true;
+    _layoutLoaded = false;
+    _attendanceLoaded = false;
     notifyListeners();
 
+    _loadHallLayout();
     _listenToAttendance();
+  }
+
+  void _updateLoadingState() {
+    if (_layoutLoaded && _attendanceLoaded) {
+      isLoading = false;
+    }
+    notifyListeners();
+  }
+
+  Future<void> _loadHallLayout() async {
+    try {
+      final layout = await _service.fetchExamHallLayout(sessionId);
+      final rawHallType = (layout['hallType'] as String?)?.trim().toUpperCase();
+      hallType = (rawHallType != null && rawHallType.isNotEmpty)
+          ? rawHallType
+          : 'BT';
+
+      examRows =
+          (layout['seatRows'] as num?)?.toInt() ?? (hallType == 'DK' ? 20 : 10);
+      examColumns =
+          (layout['seatColumns'] as num?)?.toInt() ??
+          (hallType == 'DK'
+              ? 15
+              : hallType == 'MPK'
+              ? 8
+              : 7);
+
+      aisleAfterRows =
+          (layout['aisleAfterRows'] as List<dynamic>?)
+              ?.map((e) => (e as num).toInt())
+              .toList() ??
+          const [];
+
+      aisleAfterColumns =
+          (layout['aisleAfterColumns'] as List<dynamic>?)
+              ?.map((e) => (e as num).toInt())
+              .toList() ??
+          (hallType == 'DK'
+              ? const [4, 9]
+              : hallType == 'MPK'
+              ? const [1, 5] // 2 | 4 | 2
+              : const [1, 4]); // 2 | 3 | 2
+
+      if (isDKHall) {
+        selectedSection = 'DK_ALL';
+      }
+    } catch (e) {
+      debugPrint('Hall layout load error: $e');
+    } finally {
+      _layoutLoaded = true;
+      _updateLoadingState();
+    }
   }
 
   void _listenToAttendance() {
@@ -56,20 +124,27 @@ class AttendanceViewModel extends ChangeNotifier {
               sections.sort();
               availableSections = sections;
 
-              isLoading = false;
+              if (isDKHall) {
+                selectedSection = 'DK_ALL';
+              } else if (availableSections.isNotEmpty &&
+                  !availableSections.contains(selectedSection)) {
+                selectedSection = availableSections.first;
+              }
+
+              _attendanceLoaded = true;
               error = null;
-              notifyListeners();
+              _updateLoadingState();
             },
             onError: (e) {
               error = e.toString();
-              isLoading = false;
-              notifyListeners();
+              _attendanceLoaded = true;
+              _updateLoadingState();
             },
           );
     } catch (e) {
       error = e.toString();
-      isLoading = false;
-      notifyListeners();
+      _attendanceLoaded = true;
+      _updateLoadingState();
     }
   }
 
@@ -94,14 +169,12 @@ class AttendanceViewModel extends ChangeNotifier {
   List<AttendanceRecord> get filteredRecords {
     List<AttendanceRecord> list = allRecords;
 
-    // 1. Section Filter
-    if (selectedSection != 'ALL') {
+    if (!isDKHall && selectedSection.isNotEmpty) {
       list = list.where((r) => r.section == selectedSection).toList();
     }
 
     if (searchQuery.isNotEmpty) {
       final q = searchQuery.toLowerCase().trim();
-
       final numericQuery = q.replaceAll(RegExp(r'[^0-9]'), '');
       final hasNumbers = numericQuery.isNotEmpty;
 
@@ -124,6 +197,10 @@ class AttendanceViewModel extends ChangeNotifier {
   }
 
   Future<String?> toggleAttendance(AttendanceRecord record) async {
+    if (!isOngoingExam) {
+      return 'Attendance can only be updated for ongoing exams (DK).';
+    }
+
     final newStatus = record.isPresent
         ? AttendanceStatus.absent
         : AttendanceStatus.present;
@@ -143,7 +220,7 @@ class AttendanceViewModel extends ChangeNotifier {
       );
       return null;
     } catch (e) {
-      debugPrint("Toggle Error: $e");
+      debugPrint('Toggle Error: $e');
       if (index != -1) {
         allRecords[index] = record;
         notifyListeners();

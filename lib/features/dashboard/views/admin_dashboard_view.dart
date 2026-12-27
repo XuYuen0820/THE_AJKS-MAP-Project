@@ -5,9 +5,8 @@ import '../../../core/models/staff_user.dart';
 import '../../../core/utils/app_colors.dart';
 import '../../../core/widgets/dashboard_action_item.dart';
 import '../../../core/widgets/exora_logo.dart';
-
-import '../../hall_chat/widgets/exam_hall_overview_section.dart';
 import '../../attendance_record/viewmodels/attendance_viewmodel.dart';
+import '../../hall_chat/widgets/exam_hall_overview_section.dart';
 import '../viewmodels/dashboard_viewmodel.dart';
 import 'dashboard_profile_card.dart';
 
@@ -26,6 +25,8 @@ class AdminDashboardView extends StatefulWidget {
 }
 
 class _AdminDashboardViewState extends State<AdminDashboardView> {
+  static const String _ongoingExamId = 'exam003';
+
   @override
   void initState() {
     super.initState();
@@ -39,7 +40,7 @@ class _AdminDashboardViewState extends State<AdminDashboardView> {
     super.dispose();
   }
 
-  void _openCollectionOverview({String examId = 'exam001'}) {
+  void _openCollectionOverview({String examId = _ongoingExamId}) {
     Navigator.pushNamed(
       context,
       AppRouter.answerScriptCollection,
@@ -180,9 +181,9 @@ class _AdminDashboardViewState extends State<AdminDashboardView> {
                                       AppRouter.attendanceRecord,
                                       arguments: {
                                         'user': widget.user,
-                                        'sessionId': 'exam001',
-                                        'sectionId': '5',
-                                        'sectionCode': '05',
+                                        'sessionId': _ongoingExamId,
+                                        'sectionId': '1',
+                                        'sectionCode': '01',
                                         'courseCode': 'SECJ 3553',
                                         'initialMode':
                                             AttendanceLayoutMode.listLayout,
@@ -203,25 +204,17 @@ class _AdminDashboardViewState extends State<AdminDashboardView> {
                                   ),
                                   label: 'Answer Script\nTracking',
                                   onTap: () => _openCollectionOverview(
-                                    examId: 'exam001',
+                                    examId: _ongoingExamId,
                                   ),
                                 ),
                               ),
                             ],
                           ),
                           const SizedBox(height: 28),
-                          const Text(
-                            'Exam Hall Overview',
-                            style: TextStyle(
-                              fontSize: 16,
-                              fontWeight: FontWeight.bold,
-                              color: Colors.white,
-                            ),
-                          ),
-                          const SizedBox(height: 14),
                           ExamHallOverviewSection(
                             currentUser: user,
                             showAllExams: true,
+                            roleBadgeText: 'ADMIN',
                             onExamTap: (exam) =>
                                 _openCollectionOverview(examId: exam.examId),
                           ),

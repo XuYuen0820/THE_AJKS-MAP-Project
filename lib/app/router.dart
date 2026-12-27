@@ -15,6 +15,7 @@ import '../features/dashboard/views/admin_dashboard_view.dart';
 import '../features/dashboard/views/invigilator_dashboard_view.dart';
 import '../features/dashboard/views/lead_invigilator_dashboard_view.dart';
 import '../features/hall_chat/views/hall_chat_view.dart';
+import '../features/ocr_attendance/views/ocr_attendance_view.dart';
 import '../features/profile/views/edit_profile_view.dart';
 import '../features/profile/views/profile_view.dart';
 import 'dependencies.dart';
@@ -34,6 +35,7 @@ class AppRouter {
 
   static const String hallChat = '/hall-chat';
   static const String attendanceRecord = '/attendance-record';
+  static const String ocrAttendance = '/ocr-attendance';
 
   static Route<dynamic> generateRoute(RouteSettings settings) {
     switch (settings.name) {
@@ -128,6 +130,15 @@ class AppRouter {
               sectionId: args['sectionId'] as String,
               sectionCode: args['sectionCode'] as String,
               courseCode: args['courseCode'] as String,
+          ),
+        );
+      case ocrAttendance:
+        final args = settings.arguments as Map<String, dynamic>;
+        return MaterialPageRoute(
+          builder: (_) => OcrAttendanceView(
+            sessionId: args['sessionId'] as String,
+            viewModel: dependency(),
+            onOpenQrScanner: args['onOpenQrScanner'] as VoidCallback?,
           ),
         );
       default:

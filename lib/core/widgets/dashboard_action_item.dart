@@ -1,3 +1,4 @@
+// Path: lib/core/widgets/dashboard_action_item.dart
 import 'package:flutter/material.dart';
 
 class DashboardActionItem extends StatelessWidget {

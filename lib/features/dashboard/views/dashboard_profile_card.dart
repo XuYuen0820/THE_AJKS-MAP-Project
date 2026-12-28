@@ -1,3 +1,4 @@
+// Path: lib/features/dashboard/views/dashboard_profile_card.dart
 import 'dart:convert';
 
 import 'package:flutter/material.dart';

@@ -1,3 +1,4 @@
+// Path: lib/features/profile/viewmodels/profile_viewmodel.dart
 
 import 'package:flutter/foundation.dart';
 
@@ -5,6 +6,7 @@ import '../../../core/models/staff_user.dart';
 import '../../../core/services/auth_service.dart';
 import '../services/profile_service.dart';
 
+// Ref: 08_mvvm.md > ViewModel & ChangeNotifier | https://docs.flutter.dev/learn/pathway/tutorial/listenable-builder.md
 class ProfileViewModel extends ChangeNotifier {
   final ProfileService _profileService;
   final AuthService _authService;

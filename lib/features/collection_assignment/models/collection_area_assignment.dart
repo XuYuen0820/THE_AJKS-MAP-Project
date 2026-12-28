@@ -1,3 +1,4 @@
+// Path: lib/features/collection_assignment/models/collection_area_assignment.dart
 class ExamSessionInfo {
   final String examId;
   final String courseCode;
@@ -12,6 +13,9 @@ class ExamSessionInfo {
   final int seatRows;
   final int seatColumns;
   final List<int> aisleAfterRows;
+  final List<int> aisleAfterColumns;
+  final String status; // 'ongoing' or 'upcoming'
+  final bool canAssignSeats;
   final List<String> assignedStaffIds;
   final Map<String, String> sectionInvigilators;
 
@@ -19,17 +23,20 @@ class ExamSessionInfo {
     required this.examId,
     required this.courseCode,
     required this.courseName,
-    required this.date,
+    this.date = '',
     required this.time,
     required this.venue,
     required this.section,
-    required this.seatStart,
-    required this.seatEnd,
+    this.seatStart = 1,
+    this.seatEnd = 60,
     this.hallType = 'BT',
     this.seatRows = 10,
     this.seatColumns = 6,
     this.aisleAfterRows = const [5],
-    required this.assignedStaffIds,
+    this.aisleAfterColumns = const [1, 3],
+    this.status = 'upcoming',
+    this.canAssignSeats = false,
+    this.assignedStaffIds = const [],
     this.sectionInvigilators = const {},
   });
 
@@ -55,6 +62,11 @@ class ExamSessionInfo {
     final defaultAisles = inferredHallType == 'DK'
         ? const [5, 10, 15]
         : const [5];
+    final defaultColAisles = inferredHallType == 'DK'
+        ? const [4, 9]
+        : inferredHallType == 'MPK'
+        ? const [1, 4]
+        : const [1, 3];
 
     final seatRows = (map['seatRows'] as num?)?.toInt() ?? defaultRows;
     final seatColumns = (map['seatColumns'] as num?)?.toInt() ?? defaultCols;
@@ -63,6 +75,18 @@ class ExamSessionInfo {
             ?.map((e) => (e as num).toInt())
             .toList() ??
         defaultAisles;
+    final aisleAfterColumns =
+        (map['aisleAfterColumns'] as List<dynamic>?)
+            ?.map((e) => (e as num).toInt())
+            .toList() ??
+        defaultColAisles;
+
+    final status =
+        (map['status'] ?? (docId == 'exam003' ? 'ongoing' : 'upcoming'))
+            .toString()
+            .trim()
+            .toLowerCase();
+    final canAssignSeats = map['canAssignSeats'] == true || status == 'ongoing';
 
     final rawSectionInvigilators = map['sectionInvigilators'];
     final Map<String, String> sectionInvigilators = {};
@@ -83,11 +107,14 @@ class ExamSessionInfo {
       venue: venue,
       section: (map['section'] ?? '').toString().trim(),
       seatStart: (map['seatStart'] as num?)?.toInt() ?? 1,
-      seatEnd: (map['seatEnd'] as num?)?.toInt() ?? 60,
+      seatEnd: (map['seatEnd'] as num?)?.toInt() ?? (seatRows * seatColumns),
       hallType: inferredHallType,
       seatRows: seatRows,
       seatColumns: seatColumns,
       aisleAfterRows: aisleAfterRows,
+      aisleAfterColumns: aisleAfterColumns,
+      status: status,
+      canAssignSeats: canAssignSeats,
       assignedStaffIds: List<String>.from(map['assignedStaffIDs'] ?? []),
       sectionInvigilators: sectionInvigilators,
     );
@@ -116,6 +143,19 @@ class SeatStudent {
   });
 
   String get formattedSeat => 'S${seatNumber.toString().padLeft(2, '0')}';
+
+  SeatStudent copyWith({bool? scriptCollected}) {
+    return SeatStudent(
+      docId: docId,
+      examId: examId,
+      seatNumber: seatNumber,
+      matricNo: matricNo,
+      studentName: studentName,
+      section: section,
+      attendanceStatus: attendanceStatus,
+      scriptCollected: scriptCollected ?? this.scriptCollected,
+    );
+  }
 
   factory SeatStudent.fromMap(Map<String, dynamic> map, String docId) {
     return SeatStudent(

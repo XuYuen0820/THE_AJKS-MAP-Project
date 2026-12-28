@@ -1,3 +1,4 @@
+// Path: lib/features/collection_assignment/views/collection_assignment_view.dart
 import 'package:flutter/material.dart';
 
 import '../../../app/router.dart';
@@ -550,8 +551,112 @@ class _CollectionAssignmentViewState extends State<CollectionAssignmentView> {
               final student = vm.getStudentAtSeat(seatNum);
               _showStudentSeatPopup(student, seatNum);
             },
+            onSeatLongPress: vm.isLeadInvigilator
+                ? (seatNum) => _onSeatLongPressed(vm, seatNum, rows, totalStart)
+                : null,
           ),
         ],
+      ),
+    );
+  }
+
+  Future<void> _onSeatLongPressed(
+    CollectionAssignmentViewModel vm,
+    int seatNum,
+    int rows,
+    int startSeat,
+  ) async {
+    final existing = vm.getAssignmentForSeat(seatNum);
+    if (existing != null) {
+      vm.selectAssignment(existing);
+      await _navigateToEdit(existing);
+      return;
+    }
+
+    final colIndex = (seatNum - startSeat) ~/ rows;
+    final blockStart = (startSeat + colIndex * rows).clamp(
+      vm.hallSeatStart,
+      vm.hallSeatEnd,
+    );
+    final blockEnd = (blockStart + rows - 1).clamp(
+      vm.hallSeatStart,
+      vm.hallSeatEnd,
+    );
+
+    if (!mounted) return;
+    await showModalBottomSheet<void>(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: Colors.white,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+      ),
+      builder: (sheetCtx) => SafeArea(
+        child: SingleChildScrollView(
+          padding: const EdgeInsets.fromLTRB(20, 16, 20, 20),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                'Assign Seats S${blockStart.toString().padLeft(2, '0')}–S${blockEnd.toString().padLeft(2, '0')}',
+                style: const TextStyle(
+                  fontSize: 16,
+                  fontWeight: FontWeight.bold,
+                  color: AppColors.textHeadline,
+                ),
+              ),
+              const SizedBox(height: 6),
+              const Text(
+                'Choose an invigilator for this seat column:',
+                style: TextStyle(fontSize: 12, color: AppColors.textMuted),
+              ),
+              const SizedBox(height: 12),
+              ...vm.hallStaff.map(
+                (staff) => ListTile(
+                  contentPadding: EdgeInsets.zero,
+                  leading: CircleAvatar(
+                    backgroundColor: const Color(0xFFE0E7FF),
+                    child: Text(
+                      staff.name.isNotEmpty ? staff.name[0].toUpperCase() : '?',
+                      style: const TextStyle(
+                        color: Color(0xFF312E81),
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
+                  ),
+                  title: Text(
+                    staff.name,
+                    style: const TextStyle(
+                      fontSize: 14,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                  subtitle: Text(
+                    '${staff.role} • ${vm.getCollectorStatusLabel(staff.staffId)}',
+                    style: const TextStyle(fontSize: 12),
+                  ),
+                  trailing: const Icon(Icons.chevron_right_rounded),
+                  onTap: () async {
+                    Navigator.pop(sheetCtx);
+                    final err = await vm.assignCollectionArea(
+                      seatStart: blockStart,
+                      seatEnd: blockEnd,
+                      collector: staff,
+                    );
+                    if (err != null) {
+                      _showSnackBar(err, isError: true);
+                    } else {
+                      _showSnackBar(
+                        'Assigned S${blockStart.toString().padLeft(2, '0')}–S${blockEnd.toString().padLeft(2, '0')} to ${staff.name}',
+                      );
+                    }
+                  },
+                ),
+              ),
+            ],
+          ),
+        ),
       ),
     );
   }

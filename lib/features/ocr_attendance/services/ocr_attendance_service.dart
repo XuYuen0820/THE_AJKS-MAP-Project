@@ -1,3 +1,4 @@
+// Path: lib/features/ocr_attendance/services/ocr_attendance_service.dart
 import 'package:camera/camera.dart';
 import 'package:google_mlkit_text_recognition/google_mlkit_text_recognition.dart';
 

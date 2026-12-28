@@ -1,14 +1,16 @@
+// Path: lib/features/answer_script_collection/services/firebase_answer_script_collection_service.dart
 import 'package:cloud_firestore/cloud_firestore.dart';
 
-import '../models/script_collection_models.dart';
+import '../../collection_assignment/models/collection_area_assignment.dart';
 import 'answer_script_collection_service.dart';
 
 class FirebaseAnswerScriptCollectionService
     implements AnswerScriptCollectionService {
   final FirebaseFirestore _firestore = FirebaseFirestore.instance;
 
+  // Ref: .docs/firebase/firestore-get-data.md > Get data with Cloud Firestore (doc().get())
   @override
-  Future<ScriptExamInfo?> fetchExamInfo(String examId) async {
+  Future<ExamSessionInfo?> fetchExamInfo(String examId) async {
     final doc = await _firestore.collection('exams').doc(examId).get();
     if (!doc.exists || doc.data() == null) return null;
 
@@ -31,11 +33,12 @@ class FirebaseAnswerScriptCollectionService
       }
     }
 
-    return ScriptExamInfo.fromMap(examData, doc.id);
+    return ExamSessionInfo.fromMap(examData, doc.id);
   }
 
+  // Ref: .docs/firebase/firestore-get-data.md > Get data with Cloud Firestore (collection().where().get())
   @override
-  Future<List<ScriptZoneAssignment>> fetchMyAssignments({
+  Future<List<CollectionAreaAssignment>> fetchMyAssignments({
     required String examId,
     required String staffId,
   }) async {
@@ -46,7 +49,7 @@ class FirebaseAnswerScriptCollectionService
         .get();
 
     final list = snap.docs
-        .map((doc) => ScriptZoneAssignment.fromMap(doc.data(), doc.id))
+        .map((doc) => CollectionAreaAssignment.fromMap(doc.data(), doc.id))
         .where((item) => item.seatStart > 0 && item.seatEnd >= item.seatStart)
         .toList();
 
@@ -54,21 +57,23 @@ class FirebaseAnswerScriptCollectionService
     return list;
   }
 
+  // Ref: .docs/firebase/firestore-get-data.md > Get data with Cloud Firestore (collection().where().get())
   @override
-  Future<List<ScriptSeatStudent>> fetchExamStudents(String examId) async {
+  Future<List<SeatStudent>> fetchExamStudents(String examId) async {
     final snap = await _firestore
         .collection('student')
         .where('examID', isEqualTo: examId)
         .get();
 
     final students = snap.docs
-        .map((doc) => ScriptSeatStudent.fromMap(doc.data(), doc.id))
+        .map((doc) => SeatStudent.fromMap(doc.data(), doc.id))
         .toList();
 
     students.sort((a, b) => a.seatNumber.compareTo(b.seatNumber));
     return students;
   }
 
+  // Ref: .docs/firebase/firestore-add-data.md > Update a document (doc().update())
   @override
   Future<void> updateScriptCollected({
     required String studentDocId,

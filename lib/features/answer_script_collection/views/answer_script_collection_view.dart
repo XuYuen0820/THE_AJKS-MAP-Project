@@ -1,3 +1,4 @@
+// Path: lib/features/answer_script_collection/views/answer_script_collection_view.dart
 import 'package:flutter/material.dart';
 
 import '../../../app/router.dart';
@@ -7,7 +8,7 @@ import '../../../core/utils/section_label_helper.dart';
 import '../../../core/widgets/exam_seat_grid.dart';
 import '../../../core/widgets/exora_logo.dart';
 import '../../../core/widgets/responsive_layout.dart';
-import '../models/script_collection_models.dart';
+import '../../collection_assignment/models/collection_area_assignment.dart';
 import '../viewmodels/answer_script_collection_viewmodel.dart';
 
 class AnswerScriptCollectionView extends StatefulWidget {
@@ -73,7 +74,7 @@ class _AnswerScriptCollectionViewState
   }
 
   void _handleSeatTap({
-    required ScriptSeatStudent? student,
+    required SeatStudent? student,
     required int seatNum,
     required bool isLandscape,
   }) {
@@ -354,7 +355,7 @@ class _AnswerScriptCollectionViewState
     );
   }
 
-  void _showStudentScriptSheet(ScriptSeatStudent? initialStudent, int seatNum) {
+  void _showStudentScriptSheet(SeatStudent? initialStudent, int seatNum) {
     showModalBottomSheet(
       context: context,
       backgroundColor: Colors.white,

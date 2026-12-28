@@ -1,9 +1,11 @@
+// Path: lib/features/answer_script_collection/viewmodels/answer_script_collection_viewmodel.dart
 import 'package:flutter/foundation.dart';
 
 import '../../../core/models/staff_user.dart';
-import '../models/script_collection_models.dart';
+import '../../collection_assignment/models/collection_area_assignment.dart';
 import '../services/answer_script_collection_service.dart';
 
+// Ref: 08_mvvm.md > ViewModel & ChangeNotifier | https://docs.flutter.dev/learn/pathway/tutorial/listenable-builder.md
 class AnswerScriptCollectionViewModel extends ChangeNotifier {
   final AnswerScriptCollectionService _service;
 
@@ -12,9 +14,9 @@ class AnswerScriptCollectionViewModel extends ChangeNotifier {
   late StaffUser currentUser;
   String examId = 'exam003';
 
-  ScriptExamInfo? examInfo;
-  List<ScriptZoneAssignment> myAssignments = [];
-  List<ScriptSeatStudent> _allStudents = [];
+  ExamSessionInfo? examInfo;
+  List<CollectionAreaAssignment> myAssignments = [];
+  List<SeatStudent> _allStudents = [];
 
   String selectedSection = '';
   bool isLoading = false;
@@ -118,7 +120,7 @@ class AnswerScriptCollectionViewModel extends ChangeNotifier {
     notifyListeners();
   }
 
-  List<ScriptSeatStudent> get visibleStudents {
+  List<SeatStudent> get visibleStudents {
     // 1. Lead Invigilator & Admin: unchanged
     if (canViewAllSections) {
       if (isAssignedZoneTab) {
@@ -204,13 +206,6 @@ class AnswerScriptCollectionViewModel extends ChangeNotifier {
     return myAssignments.map((z) => z.formattedRange).join(', ');
   }
 
-  bool isSeatVisible(int seatNumber) {
-    if (isOngoingExam && (!canViewAllSections || isAssignedZoneTab)) {
-      return myAssignments.any((a) => a.containsSeat(seatNumber));
-    }
-    return seatNumber >= seatStart && seatNumber <= seatEnd;
-  }
-
   bool isSeatInMyZone(int seatNumber) {
     return myAssignments.any((a) => a.containsSeat(seatNumber));
   }
@@ -219,7 +214,7 @@ class AnswerScriptCollectionViewModel extends ChangeNotifier {
     return _updatingStudentIds.contains(studentDocId);
   }
 
-  ScriptSeatStudent? getStudentAtSeat(int seatNumber) {
+  SeatStudent? getStudentAtSeat(int seatNumber) {
     for (final s in visibleStudents) {
       if (s.seatNumber == seatNumber) return s;
     }
@@ -267,7 +262,7 @@ class AnswerScriptCollectionViewModel extends ChangeNotifier {
   }
 
   Future<String?> setScriptCollected({
-    required ScriptSeatStudent student,
+    required SeatStudent student,
     required bool collected,
   }) async {
     if (!canSubmitScripts) {

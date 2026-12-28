@@ -1,3 +1,4 @@
+// Path: lib/features/hall_chat/widgets/dashboard_exam_hall_card.dart
 import 'package:flutter/material.dart';
 
 import '../../../core/models/staff_user.dart';

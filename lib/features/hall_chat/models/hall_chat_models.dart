@@ -1,3 +1,4 @@
+// Path: lib/features/hall_chat/models/hall_chat_models.dart
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
 

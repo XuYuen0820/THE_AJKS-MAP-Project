@@ -1,3 +1,4 @@
+// Path: lib/features/attendance_record/widgets/attendance_list_layout.dart
 import 'package:flutter/material.dart';
 import 'package:url_launcher/url_launcher.dart' as url_launcher;
 
@@ -9,6 +10,8 @@ class AttendanceListLayout extends StatelessWidget {
   final bool canEdit;
   final bool isAdmin;
   final Function(AttendanceRecord) onTapRecord;
+  final void Function(AttendanceRecord record, AttendanceStatus status)?
+  onSwipeStatus;
 
   const AttendanceListLayout({
     super.key,
@@ -16,6 +19,7 @@ class AttendanceListLayout extends StatelessWidget {
     required this.canEdit,
     required this.isAdmin,
     required this.onTapRecord,
+    this.onSwipeStatus,
   });
 
   Future<void> _launchWhatsApp(String phone, String name) async {
@@ -74,9 +78,53 @@ class AttendanceListLayout extends StatelessWidget {
             ? const Color(0xFF374151)
             : AppColors.textMuted;
 
-        return GestureDetector(
-          onTap: canEdit ? () => onTapRecord(record) : null,
-          child: Container(
+        return Dismissible(
+          key: ValueKey(record.id),
+          direction: canEdit && onSwipeStatus != null
+              ? DismissDirection.horizontal
+              : DismissDirection.none,
+          background: Container(
+            alignment: Alignment.centerLeft,
+            padding: const EdgeInsets.only(left: 16),
+            decoration: BoxDecoration(
+              color: const Color(0xFF16A34A),
+              borderRadius: BorderRadius.circular(12),
+            ),
+            child: const Text(
+              'PRESENT →',
+              style: TextStyle(
+                color: Colors.white,
+                fontWeight: FontWeight.bold,
+                fontSize: 12,
+              ),
+            ),
+          ),
+          secondaryBackground: Container(
+            alignment: Alignment.centerRight,
+            padding: const EdgeInsets.only(right: 16),
+            decoration: BoxDecoration(
+              color: const Color(0xFFDC2626),
+              borderRadius: BorderRadius.circular(12),
+            ),
+            child: const Text(
+              '← ABSENT',
+              style: TextStyle(
+                color: Colors.white,
+                fontWeight: FontWeight.bold,
+                fontSize: 12,
+              ),
+            ),
+          ),
+          confirmDismiss: (direction) async {
+            final newStatus = direction == DismissDirection.startToEnd
+                ? AttendanceStatus.present
+                : AttendanceStatus.absent;
+            onSwipeStatus?.call(record, newStatus);
+            return false;
+          },
+          child: GestureDetector(
+            onTap: canEdit ? () => onTapRecord(record) : null,
+            child: Container(
             padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
             decoration: BoxDecoration(
               color: cardBgColor,
@@ -181,6 +229,7 @@ class AttendanceListLayout extends StatelessWidget {
               ],
             ),
           ),
+        ),
         );
       },
     );

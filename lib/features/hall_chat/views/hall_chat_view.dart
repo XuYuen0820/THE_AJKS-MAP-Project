@@ -1,3 +1,4 @@
+// Path: lib/features/hall_chat/views/hall_chat_view.dart
 import 'package:flutter/material.dart';
 
 import '../../../core/models/staff_user.dart';

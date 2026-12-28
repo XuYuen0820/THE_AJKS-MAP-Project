@@ -1,3 +1,4 @@
+// Path: lib/features/hall_chat/views/channel_info_view.dart
 import 'package:flutter/material.dart';
 
 import '../models/hall_chat_models.dart';

@@ -1,7 +1,9 @@
+// Path: lib/features/authentication/viewmodels/login_viewmodel.dart
 import 'package:flutter/foundation.dart';
 
 import '../../../core/services/auth_service.dart';
 
+// Ref: 08_mvvm.md > Handle Exceptions & UI State in ViewModel | https://docs.flutter.dev/learn/pathway/tutorial/listenable-builder.md
 class LoginViewModel extends ChangeNotifier {
   final AuthService _authService;
 

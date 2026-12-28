@@ -1,9 +1,11 @@
+// Path: lib/features/collection_assignment/viewmodels/collection_assignment_viewmodel.dart
 import 'package:flutter/foundation.dart';
 
 import '../../../core/models/staff_user.dart';
 import '../models/collection_area_assignment.dart';
 import '../services/collection_assignment_service.dart';
 
+// Ref: 08_mvvm.md > ViewModel & ChangeNotifier | https://docs.flutter.dev/learn/pathway/tutorial/listenable-builder.md
 class CollectionAssignmentViewModel extends ChangeNotifier {
   final CollectionAssignmentService _service;
 
@@ -69,6 +71,17 @@ class CollectionAssignmentViewModel extends ChangeNotifier {
     }
     if (selectedSection == 'ALL') return students;
     return students.where((s) => s.section.trim() == selectedSection).toList();
+  }
+
+  int get hallSeatStart => examInfo?.seatStart ?? 1;
+
+  int get hallSeatEnd {
+    final examEnd = examInfo?.seatEnd ?? 60;
+    if (students.isEmpty) return examEnd;
+    final maxStudentSeat = students
+        .map((s) => s.seatNumber)
+        .reduce((a, b) => a > b ? a : b);
+    return maxStudentSeat > examEnd ? maxStudentSeat : examEnd;
   }
 
   int get displaySeatStart {
@@ -211,10 +224,8 @@ class CollectionAssignmentViewModel extends ChangeNotifier {
       return 'Only Lead Invigilators can assign collection areas.';
     }
 
-    final minSeat = examInfo?.seatStart ?? 1;
-    final maxSeat = displaySeatEnd > (examInfo?.seatEnd ?? 60)
-        ? displaySeatEnd
-        : (examInfo?.seatEnd ?? 60);
+    final minSeat = hallSeatStart;
+    final maxSeat = hallSeatEnd;
 
     if (seatStart < minSeat || seatEnd > maxSeat || seatStart > seatEnd) {
       return 'Invalid seat range. Please enter seats between $minSeat and $maxSeat.';
@@ -294,10 +305,8 @@ class CollectionAssignmentViewModel extends ChangeNotifier {
       return 'Only Lead Invigilators can edit collection areas.';
     }
 
-    final minSeat = examInfo?.seatStart ?? 1;
-    final maxSeat = displaySeatEnd > (examInfo?.seatEnd ?? 60)
-        ? displaySeatEnd
-        : (examInfo?.seatEnd ?? 60);
+    final minSeat = hallSeatStart;
+    final maxSeat = hallSeatEnd;
 
     if (seatStart < minSeat || seatEnd > maxSeat || seatStart > seatEnd) {
       return 'Invalid seat range. Please enter seats between $minSeat and $maxSeat.';

@@ -1,3 +1,4 @@
+// Path: lib/features/collection_assignment/views/edit_assignment_view.dart
 import 'package:flutter/material.dart';
 
 import '../../../core/models/staff_user.dart';
@@ -131,10 +132,8 @@ class _EditAssignmentViewState extends State<EditAssignmentView> {
   @override
   Widget build(BuildContext context) {
     final vm = widget.viewModel;
-    final minSeat = vm.examInfo?.seatStart ?? 1;
-    final maxSeat = vm.displaySeatEnd > (vm.examInfo?.seatEnd ?? 60)
-        ? vm.displaySeatEnd
-        : (vm.examInfo?.seatEnd ?? 60);
+    final minSeat = vm.hallSeatStart;
+    final maxSeat = vm.hallSeatEnd;
 
     return ListenableBuilder(
       listenable: vm,

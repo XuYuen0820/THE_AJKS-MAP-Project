@@ -1,3 +1,4 @@
+// Path: lib/features/collection_assignment/views/assign_area_view.dart
 import 'package:flutter/material.dart';
 
 import '../../../core/models/staff_user.dart';
@@ -19,6 +20,7 @@ class AssignAreaView extends StatefulWidget {
 
 class _AssignAreaViewState extends State<AssignAreaView> {
   final _formKey = GlobalKey<FormState>();
+  // Ref: Flutter Docs > TextField changes - https://docs.flutter.dev/cookbook/forms/text-field-changes
   final _seatStartController = TextEditingController();
   final _seatEndController = TextEditingController();
   StaffUser? _selectedCollector;
@@ -45,8 +47,8 @@ class _AssignAreaViewState extends State<AssignAreaView> {
   }
 
   void _prefillNextStartSeat() {
-    final minSeat = widget.viewModel.displaySeatStart;
-    final maxSeat = widget.viewModel.displaySeatEnd;
+    final minSeat = widget.viewModel.hallSeatStart;
+    final maxSeat = widget.viewModel.hallSeatEnd;
     for (int s = minSeat; s <= maxSeat; s++) {
       if (widget.viewModel.getAssignmentForSeat(s) == null) {
         _seatStartController.text = s.toString();
@@ -183,8 +185,8 @@ class _AssignAreaViewState extends State<AssignAreaView> {
       builder: (context, _) {
         final vm = widget.viewModel;
         final exam = vm.examInfo;
-        final minSeat = vm.displaySeatStart;
-        final maxSeat = vm.displaySeatEnd;
+        final minSeat = vm.hallSeatStart;
+        final maxSeat = vm.hallSeatEnd;
 
         final int rows = exam?.seatRows ?? 10;
         final int cols = exam?.seatColumns ?? 6;

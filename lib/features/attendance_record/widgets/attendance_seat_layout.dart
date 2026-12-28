@@ -1,3 +1,4 @@
+// Path: lib/features/attendance_record/widgets/attendance_seat_layout.dart
 import 'package:flutter/material.dart';
 
 import '../../../core/widgets/exam_seat_grid.dart';

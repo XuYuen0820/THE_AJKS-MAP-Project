@@ -1,17 +1,22 @@
+// Path: lib/features/hall_chat/widgets/exam_hall_overview_section.dart
 import 'package:flutter/material.dart';
 
-import '../../../app/dependencies.dart';
 import '../../../app/router.dart';
 import '../../../core/models/staff_user.dart';
 import '../../collection_assignment/models/collection_area_assignment.dart';
 import '../models/hall_chat_models.dart';
-import '../services/hall_chat_service.dart';
 import 'dashboard_exam_hall_card.dart';
 
-class ExamHallOverviewSection extends StatefulWidget {
+class ExamHallOverviewSection extends StatelessWidget {
+  static const String _ongoingExamId = 'exam003';
+
   final StaffUser currentUser;
-  final bool showAllExams;
-  final int refreshToken;
+  final List<ExamSessionInfo> exams;
+  final Map<String, List<HallChatMember>> membersByExamId;
+  final bool isLoading;
+  final String? error;
+  final VoidCallback onRetry;
+  final Stream<int> Function(String examId) messageCountStreamBuilder;
   final String? Function(ExamSessionInfo exam)? assignedRangeTextBuilder;
   final void Function(ExamSessionInfo exam) onExamTap;
   final String? roleBadgeText;
@@ -19,106 +24,19 @@ class ExamHallOverviewSection extends StatefulWidget {
   const ExamHallOverviewSection({
     super.key,
     required this.currentUser,
+    required this.exams,
+    required this.membersByExamId,
+    required this.isLoading,
+    required this.error,
+    required this.onRetry,
+    required this.messageCountStreamBuilder,
     required this.onExamTap,
-    this.showAllExams = false,
-    this.refreshToken = 0,
     this.assignedRangeTextBuilder,
     this.roleBadgeText,
   });
 
-  @override
-  State<ExamHallOverviewSection> createState() =>
-      _ExamHallOverviewSectionState();
-}
-
-class _ExamHallOverviewSectionState extends State<ExamHallOverviewSection> {
-  static const String _ongoingExamId = 'exam003';
-
-  final HallChatService _chatService = dependency<HallChatService>();
-
-  List<ExamSessionInfo> _exams = [];
-  Map<String, List<HallChatMember>> _membersByExamId = {};
-  bool _isLoading = true;
-  String? _error;
-
-  @override
-  void initState() {
-    super.initState();
-    _loadExams();
-  }
-
-  @override
-  void didUpdateWidget(covariant ExamHallOverviewSection oldWidget) {
-    super.didUpdateWidget(oldWidget);
-    if (oldWidget.refreshToken != widget.refreshToken ||
-        oldWidget.currentUser.staffId != widget.currentUser.staffId) {
-      _loadExams();
-    }
-  }
-
-  Future<void> _loadExams() async {
-    setState(() {
-      _isLoading = true;
-      _error = null;
-    });
-
-    try {
-      final role = widget.currentUser.role.trim().toLowerCase();
-      final isAdminOrLead = role == 'admin' || role == 'lead invigilator';
-      final myStaffId = widget.currentUser.staffId.trim();
-
-      final fetchedExams = (widget.showAllExams && isAdminOrLead)
-          ? await _chatService.fetchAllExams()
-          : await _chatService.fetchAssignedExams(myStaffId);
-
-      // For Invigilator / Assistant Invigilator:
-      // - Ongoing (exam003 / DK): keep it
-      // - Upcoming (BT / MPK): ONLY keep if their staffId is in sectionInvigilators
-      final filteredExams = isAdminOrLead
-          ? fetchedExams
-          : fetchedExams.where((exam) {
-              if (exam.examId == _ongoingExamId) return true;
-              return exam.sectionInvigilators.values.any(
-                (id) => id.trim() == myStaffId,
-              );
-            }).toList();
-
-      // Put ongoing (exam003) first, then upcoming (exam001, exam002)
-      final exams = List<ExamSessionInfo>.from(filteredExams)
-        ..sort((a, b) {
-          final aOngoing = a.examId == _ongoingExamId;
-          final bOngoing = b.examId == _ongoingExamId;
-          if (aOngoing != bOngoing) return aOngoing ? -1 : 1;
-          return a.examId.compareTo(b.examId);
-        });
-
-      final Map<String, List<HallChatMember>> membersMap = {};
-      for (final exam in exams) {
-        membersMap[exam.examId] = await _chatService.fetchAssignedMembers(
-          examId: exam.examId,
-          assignedStaffIds: exam.assignedStaffIds,
-        );
-      }
-
-      if (!mounted) return;
-      setState(() {
-        _exams = exams;
-        _membersByExamId = membersMap;
-      });
-    } catch (e) {
-      if (!mounted) return;
-      setState(() {
-        _error = e.toString().replaceFirst('Exception: ', '');
-      });
-    } finally {
-      if (mounted) {
-        setState(() => _isLoading = false);
-      }
-    }
-  }
-
-  void _openHallChat(ExamSessionInfo exam) {
-    if (!exam.assignedStaffIds.contains(widget.currentUser.staffId)) {
+  void _openHallChat(BuildContext context, ExamSessionInfo exam) {
+    if (!exam.assignedStaffIds.contains(currentUser.staffId)) {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
           content: Text(
@@ -134,14 +52,17 @@ class _ExamHallOverviewSectionState extends State<ExamHallOverviewSection> {
       context,
       AppRouter.hallChat,
       arguments: {
-        'user': widget.currentUser,
+        'user': currentUser,
         'examId': exam.examId,
         'exam': exam,
       },
     );
   }
 
-  void _showMoreExamsSheet(List<ExamSessionInfo> upcomingExams) {
+  void _showMoreExamsSheet(
+    BuildContext context,
+    List<ExamSessionInfo> upcomingExams,
+  ) {
     showModalBottomSheet(
       context: context,
       isScrollControlled: true,
@@ -179,8 +100,8 @@ class _ExamHallOverviewSectionState extends State<ExamHallOverviewSection> {
                     ),
                   ),
                   IconButton(
-                    onPressed: () => Navigator.pop(sheetContext),
                     icon: const Icon(Icons.close_rounded),
+                    onPressed: () => Navigator.pop(sheetContext),
                   ),
                 ],
               ),
@@ -189,8 +110,11 @@ class _ExamHallOverviewSectionState extends State<ExamHallOverviewSection> {
               child: upcomingExams.isEmpty
                   ? const Center(
                       child: Text(
-                        'No upcoming exams assigned to you.',
-                        style: TextStyle(color: Color(0xFF6B7280)),
+                        'No upcoming exams assigned.',
+                        style: TextStyle(
+                          fontSize: 13,
+                          color: Color(0xFF6B7280),
+                        ),
                       ),
                     )
                   : ListView.builder(
@@ -200,29 +124,30 @@ class _ExamHallOverviewSectionState extends State<ExamHallOverviewSection> {
                       itemBuilder: (_, index) {
                         final exam = upcomingExams[index];
                         final isAssigned = exam.assignedStaffIds.contains(
-                          widget.currentUser.staffId,
+                          currentUser.staffId,
                         );
                         return Padding(
-                          padding: const EdgeInsets.only(bottom: 12),
+                          padding: const EdgeInsets.only(bottom: 10),
                           child: DashboardExamHallCard(
                             exam: exam,
-                            currentUser: widget.currentUser,
+                            currentUser: currentUser,
                             assignedMembers:
-                                _membersByExamId[exam.examId] ?? const [],
+                                membersByExamId[exam.examId] ?? const [],
                             status: 'Upcoming',
                             messageCountStream: isAssigned
-                                ? _chatService.streamMessageCount(exam.examId)
+                                ? messageCountStreamBuilder(exam.examId)
                                 : null,
-                            assignedRangeText: widget.assignedRangeTextBuilder
-                                ?.call(exam),
+                            assignedRangeText: assignedRangeTextBuilder?.call(
+                              exam,
+                            ),
                             onCardTap: () {
                               Navigator.pop(sheetContext);
-                              widget.onExamTap(exam);
+                              onExamTap(exam);
                             },
                             onChatTap: isAssigned
                                 ? () {
                                     Navigator.pop(sheetContext);
-                                    _openHallChat(exam);
+                                    _openHallChat(context, exam);
                                   }
                                 : null,
                           ),
@@ -236,7 +161,10 @@ class _ExamHallOverviewSectionState extends State<ExamHallOverviewSection> {
     );
   }
 
-  Widget _buildHeader(List<ExamSessionInfo> upcomingExams) {
+  Widget _buildHeader(
+    BuildContext context,
+    List<ExamSessionInfo> upcomingExams,
+  ) {
     return Padding(
       padding: const EdgeInsets.only(bottom: 12),
       child: Row(
@@ -255,7 +183,7 @@ class _ExamHallOverviewSectionState extends State<ExamHallOverviewSection> {
               ),
               const SizedBox(width: 8),
               InkWell(
-                onTap: () => _showMoreExamsSheet(upcomingExams),
+                onTap: () => _showMoreExamsSheet(context, upcomingExams),
                 borderRadius: BorderRadius.circular(14),
                 child: Padding(
                   padding: const EdgeInsets.symmetric(
@@ -274,7 +202,7 @@ class _ExamHallOverviewSectionState extends State<ExamHallOverviewSection> {
               ),
             ],
           ),
-          if (widget.roleBadgeText != null) ...[
+          if (roleBadgeText != null) ...[
             const SizedBox(width: 8),
             Flexible(
               child: Container(
@@ -287,7 +215,7 @@ class _ExamHallOverviewSectionState extends State<ExamHallOverviewSection> {
                   borderRadius: BorderRadius.circular(20),
                 ),
                 child: Text(
-                  widget.roleBadgeText!,
+                  roleBadgeText!,
                   overflow: TextOverflow.ellipsis,
                   maxLines: 1,
                   style: const TextStyle(
@@ -306,7 +234,7 @@ class _ExamHallOverviewSectionState extends State<ExamHallOverviewSection> {
 
   @override
   Widget build(BuildContext context) {
-    if (_isLoading && _exams.isEmpty) {
+    if (isLoading && exams.isEmpty) {
       return Container(
         width: double.infinity,
         padding: const EdgeInsets.all(16),
@@ -327,7 +255,7 @@ class _ExamHallOverviewSectionState extends State<ExamHallOverviewSection> {
       );
     }
 
-    if (_error != null && _exams.isEmpty) {
+    if (error != null && exams.isEmpty) {
       return Container(
         width: double.infinity,
         padding: const EdgeInsets.all(14),
@@ -339,27 +267,27 @@ class _ExamHallOverviewSectionState extends State<ExamHallOverviewSection> {
           children: [
             Expanded(
               child: Text(
-                'Unable to load exams: $_error',
+                'Unable to load exams: $error',
                 style: const TextStyle(fontSize: 12, color: Color(0xFFDC2626)),
               ),
             ),
-            TextButton(onPressed: _loadExams, child: const Text('Retry')),
+            TextButton(onPressed: onRetry, child: const Text('Retry')),
           ],
         ),
       );
     }
 
-    final ongoingExams = _exams
+    final ongoingExams = exams
         .where((e) => e.examId == _ongoingExamId)
         .toList();
-    final upcomingExams = _exams
+    final upcomingExams = exams
         .where((e) => e.examId != _ongoingExamId)
         .toList();
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        _buildHeader(upcomingExams),
+        _buildHeader(context, upcomingExams),
         if (ongoingExams.isEmpty)
           Container(
             width: double.infinity,
@@ -376,19 +304,19 @@ class _ExamHallOverviewSectionState extends State<ExamHallOverviewSection> {
         else
           ...ongoingExams.map((exam) {
             final isAssigned = exam.assignedStaffIds.contains(
-              widget.currentUser.staffId,
+              currentUser.staffId,
             );
             return DashboardExamHallCard(
               exam: exam,
-              currentUser: widget.currentUser,
-              assignedMembers: _membersByExamId[exam.examId] ?? const [],
+              currentUser: currentUser,
+              assignedMembers: membersByExamId[exam.examId] ?? const [],
               status: 'Ongoing',
               messageCountStream: isAssigned
-                  ? _chatService.streamMessageCount(exam.examId)
+                  ? messageCountStreamBuilder(exam.examId)
                   : null,
-              assignedRangeText: widget.assignedRangeTextBuilder?.call(exam),
-              onCardTap: () => widget.onExamTap(exam),
-              onChatTap: isAssigned ? () => _openHallChat(exam) : null,
+              assignedRangeText: assignedRangeTextBuilder?.call(exam),
+              onCardTap: () => onExamTap(exam),
+              onChatTap: isAssigned ? () => _openHallChat(context, exam) : null,
             );
           }),
       ],

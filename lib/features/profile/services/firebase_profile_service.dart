@@ -1,3 +1,4 @@
+// Path: lib/features/profile/services/firebase_profile_service.dart
 import 'dart:convert';
 import 'dart:typed_data';
 
@@ -11,6 +12,7 @@ class FirebaseProfileService implements ProfileService {
   final FirebaseFirestore _firestore = FirebaseFirestore.instance;
   final FirebaseAuth _auth = FirebaseAuth.instance;
 
+  // Ref: .docs/firebase/firestore-get-data.md > Get data with Cloud Firestore (collection().where().get())
   @override
   Future<StaffUser> fetchCurrentProfile() async {
     final email = _auth.currentUser?.email;
@@ -32,6 +34,7 @@ class FirebaseProfileService implements ProfileService {
     return StaffUser.fromMap(doc.data(), doc.id);
   }
 
+  // Ref: .docs/firebase/auth-manage-users.md > Set a user's password + .docs/firebase/firestore-add-data.md > Update a document
   @override
   Future<StaffUser> updateProfile({
     required StaffUser currentUser,
@@ -63,6 +66,7 @@ class FirebaseProfileService implements ProfileService {
 
     final cleanPassword = newPassword.trim();
     if (cleanPassword.isNotEmpty) {
+      // Ref: .docs/firebase/auth-manage-users.md > Set a user's password
       await firebaseUser.updatePassword(cleanPassword);
     }
 
@@ -71,6 +75,7 @@ class FirebaseProfileService implements ProfileService {
     }
 
     if (updates.isNotEmpty) {
+      // Ref: .docs/firebase/firestore-add-data.md > Update a document
       await docRef.update(updates);
     }
 

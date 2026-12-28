@@ -19,17 +19,14 @@ service cloud.firestore {
 
     match /account/{accountId} {
       allow read: if isSignedIn();
-
       allow update: if isSignedIn()
         && request.auth.token.email == resource.data.email
         && request.resource.data.diff(resource.data).affectedKeys()
           .hasOnly(['lastLoginAt', 'avatarBase64']);
     }
 
-    // Verified UID -> staffId mapping linked to the signed-in user's account email
     match /staff_auth/{uid} {
       allow read: if isSignedIn() && request.auth.uid == uid;
-
       allow create, update: if isSignedIn()
         && request.auth.uid == uid
         && request.resource.data.keys().hasOnly(['staffId', 'accountDocId', 'email'])
@@ -41,8 +38,16 @@ service cloud.firestore {
       allow read, create, delete: if isSignedIn();
     }
 
+    // --- EXAM HALL LAYOUTS (BT, MPK, DK) ---
+    match /exam_halls/{hallId} {
+      allow read: if isSignedIn();
+      allow write: if false;
+    }
+
     match /exams/{examId} {
       allow read: if isSignedIn();
+      // Allow updates to exams (for Collection Assignment)
+      allow update, create, delete: if isSignedIn();
 
       match /messages/{messageId} {
         allow read: if isAssignedToExam(examId);
@@ -53,18 +58,31 @@ service cloud.firestore {
           && request.resource.data.text.size() > 0
           && request.resource.data.isEdited == false;
 
-        allow update: if isAssignedToExam(examId)
-          && resource.data.senderId == currentStaffId()
-          && request.resource.data.senderId == resource.data.senderId
-          && request.resource.data.diff(resource.data).affectedKeys()
-            .hasOnly(['text', 'isEdited', 'updatedAt'])
-          && request.resource.data.text is string
-          && request.resource.data.text.size() > 0
-          && request.resource.data.isEdited == true;
+        // Allow both editing text AND marking as read (updating readBy array)
+        allow update: if isAssignedToExam(examId) && (
+          (resource.data.senderId == currentStaffId()
+           && request.resource.data.diff(resource.data).affectedKeys()
+             .hasOnly(['text', 'isEdited', 'updatedAt'])
+           && request.resource.data.text is string
+           && request.resource.data.text.size() > 0
+           && request.resource.data.isEdited == true)
+          ||
+          (request.resource.data.diff(resource.data).affectedKeys().hasOnly(['readBy']))
+        );
 
         allow delete: if isAssignedToExam(examId)
           && resource.data.senderId == currentStaffId();
       }
+    }
+
+    // --- ATTENDANCE RECORD MODULE ---
+    match /student/{studentId} {
+      allow read, create, update: if isSignedIn();
+    }
+
+    // --- COLLECTION ASSIGNMENT MODULE ---
+    match /collection_assignments/{assignmentId} {
+      allow read, create, update, delete: if isSignedIn();
     }
   }
 }

@@ -1,6 +1,8 @@
+// Path: lib/features/collection_assignment/services/collection_assignment_service.dart
 import '../../../core/models/staff_user.dart';
 import '../models/collection_area_assignment.dart';
 
+// Ref: 08_mvvm.md > Service Interfaces
 abstract class CollectionAssignmentService {
   Future<ExamSessionInfo> fetchExamSession(String examId);
   Future<List<SeatStudent>> fetchExamStudents(String examId);

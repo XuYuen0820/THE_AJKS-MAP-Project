@@ -1,3 +1,4 @@
+// Path: lib/features/authentication/views/forgot_password_view.dart
 import 'package:flutter/material.dart';
 
 import '../../../core/utils/app_colors.dart';

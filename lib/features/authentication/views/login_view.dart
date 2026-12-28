@@ -1,3 +1,4 @@
+// Path: lib/features/authentication/views/login_view.dart
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 
@@ -19,6 +20,7 @@ class LoginView extends StatefulWidget {
 
 class _LoginViewState extends State<LoginView> {
   final _formKey = GlobalKey<FormState>();
+  // Ref: Flutter Docs > TextField changes - https://docs.flutter.dev/cookbook/forms/text-field-changes
   final _emailController = TextEditingController();
   final _passwordController = TextEditingController();
 

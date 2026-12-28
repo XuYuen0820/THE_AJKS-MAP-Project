@@ -1,3 +1,4 @@
+// Path: lib/features/hall_chat/viewmodels/hall_chat_viewmodel.dart
 import 'package:flutter/foundation.dart';
 
 import '../../../core/models/staff_user.dart';
@@ -5,6 +6,7 @@ import '../../collection_assignment/models/collection_area_assignment.dart';
 import '../models/hall_chat_models.dart';
 import '../services/hall_chat_service.dart';
 
+// Ref: 08_mvvm.md > ViewModel & ChangeNotifier | https://docs.flutter.dev/learn/pathway/tutorial/listenable-builder.md
 class HallChatViewModel extends ChangeNotifier {
   final HallChatService _service;
 

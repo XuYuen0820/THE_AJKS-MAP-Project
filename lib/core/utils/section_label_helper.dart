@@ -1,3 +1,4 @@
+// Path: lib/core/utils/section_label_helper.dart
 String formatSectionWithVenue(String section, String hallType) {
   final clean = section.trim();
   final padded = clean.padLeft(2, '0');

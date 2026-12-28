@@ -1,3 +1,4 @@
+// Path: lib/features/attendance_record/models/attendance_model.dart
 import 'package:cloud_firestore/cloud_firestore.dart';
 
 enum AttendanceStatus { present, absent }

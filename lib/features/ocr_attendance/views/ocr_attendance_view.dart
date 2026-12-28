@@ -1,3 +1,4 @@
+// Path: lib/features/ocr_attendance/views/ocr_attendance_view.dart
 import 'dart:io';
 
 import 'package:camera/camera.dart';

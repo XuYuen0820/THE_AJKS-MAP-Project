@@ -19,6 +19,7 @@ service cloud.firestore {
 
     match /account/{accountId} {
       allow read: if isSignedIn();
+
       allow update: if isSignedIn()
         && request.auth.token.email == resource.data.email
         && request.resource.data.diff(resource.data).affectedKeys()
@@ -27,6 +28,10 @@ service cloud.firestore {
 
     match /staff_auth/{uid} {
       allow read: if isSignedIn() && request.auth.uid == uid;
+    // Verified UID -> staffId mapping linked to the signed-in user's account email
+    match /staff_auth/{uid} {
+      allow read: if isSignedIn() && request.auth.uid == uid;
+
       allow create, update: if isSignedIn()
         && request.auth.uid == uid
         && request.resource.data.keys().hasOnly(['staffId', 'accountDocId', 'email'])
@@ -48,6 +53,8 @@ service cloud.firestore {
       allow read: if isSignedIn();
       // Allow updates to exams (for Collection Assignment)
       allow update, create, delete: if isSignedIn();
+    match /exams/{examId} {
+      allow read: if isSignedIn();
 
       match /messages/{messageId} {
         allow read: if isAssignedToExam(examId);
@@ -69,6 +76,14 @@ service cloud.firestore {
           ||
           (request.resource.data.diff(resource.data).affectedKeys().hasOnly(['readBy']))
         );
+        allow update: if isAssignedToExam(examId)
+          && resource.data.senderId == currentStaffId()
+          && request.resource.data.senderId == resource.data.senderId
+          && request.resource.data.diff(resource.data).affectedKeys()
+            .hasOnly(['text', 'isEdited', 'updatedAt'])
+          && request.resource.data.text is string
+          && request.resource.data.text.size() > 0
+          && request.resource.data.isEdited == true;
 
         allow delete: if isAssignedToExam(examId)
           && resource.data.senderId == currentStaffId();

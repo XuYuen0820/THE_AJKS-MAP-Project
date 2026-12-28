@@ -38,6 +38,7 @@ class _OcrAttendanceViewState extends State<OcrAttendanceView> {
 
   @override
   void dispose() {
+    // NOTE: if the parent owns the ViewModel, do NOT dispose here.
     widget.viewModel.dispose();
     super.dispose();
   }
@@ -51,6 +52,9 @@ class _OcrAttendanceViewState extends State<OcrAttendanceView> {
         final confirmStudent = vm.scanResult?.student;
         final verifiedStudent = vm.verifiedStudent;
 
+        final showControls =
+            confirmStudent == null && verifiedStudent == null;
+
         return Scaffold(
           backgroundColor: _bg,
           body: SafeArea(
@@ -59,7 +63,7 @@ class _OcrAttendanceViewState extends State<OcrAttendanceView> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  _buildTopBar(context, vm, showControls: confirmStudent == null && verifiedStudent == null),
+                  _buildTopBar(context, vm, showControls: showControls),
                   if (vm.isQrMode)
                     _buildQrHandoff(vm)
                   else if (confirmStudent != null)
@@ -77,12 +81,21 @@ class _OcrAttendanceViewState extends State<OcrAttendanceView> {
     );
   }
 
-  Widget _buildTopBar(BuildContext context, OcrAttendanceViewModel vm, {required bool showControls}) {
+  Widget _buildTopBar(
+    BuildContext context,
+    OcrAttendanceViewModel vm, {
+    required bool showControls,
+  }) {
     return Row(
       children: [
         TextButton.icon(
-          onPressed: () => Navigator.pop(context),
-          style: TextButton.styleFrom(foregroundColor: Colors.white, padding: EdgeInsets.zero),
+          onPressed: () {
+            Navigator.of(context).popUntil((route) => route.isFirst);
+          },
+          style: TextButton.styleFrom(
+            foregroundColor: Colors.white,
+            padding: EdgeInsets.zero,
+          ),
           icon: const Icon(Icons.chevron_left, size: 22),
           label: const Text('Back', style: TextStyle(fontSize: 16)),
         ),
@@ -91,22 +104,35 @@ class _OcrAttendanceViewState extends State<OcrAttendanceView> {
           if (!vm.isQrMode && vm.isCameraReady)
             IconButton(
               onPressed: vm.toggleFlash,
-              icon: Icon(vm.isFlashOn ? Icons.flash_on : Icons.flash_off, color: Colors.white),
+              icon: Icon(
+                vm.isFlashOn ? Icons.flash_on : Icons.flash_off,
+                color: Colors.white,
+              ),
             ),
           TextButton.icon(
             onPressed: () async {
-              final nextQr = !vm.isQrMode;
-              await vm.setQrMode(nextQr);
-              if (nextQr) widget.onOpenQrScanner?.call();
+              await vm.disposeCamera();
+              widget.onOpenQrScanner?.call();
             },
             style: TextButton.styleFrom(
               foregroundColor: Colors.white,
               backgroundColor: Colors.white12,
-              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+              padding: const EdgeInsets.symmetric(
+                horizontal: 12,
+                vertical: 6,
+              ),
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(20),
+              ),
             ),
-            icon: Icon(vm.isQrMode ? Icons.badge_outlined : Icons.qr_code_scanner, size: 16),
-            label: Text(vm.isQrMode ? 'OCR Mode' : 'QR Mode', style: const TextStyle(fontSize: 12)),
+            icon: Icon(
+              vm.isQrMode ? Icons.badge_outlined : Icons.qr_code_scanner,
+              size: 16,
+            ),
+            label: Text(
+              vm.isQrMode ? 'OCR Mode' : 'QR Mode',
+              style: const TextStyle(fontSize: 12),
+            ),
           ),
         ],
       ],
@@ -117,7 +143,9 @@ class _OcrAttendanceViewState extends State<OcrAttendanceView> {
     return Column(
       children: [
         const SizedBox(height: 8),
-        _statusPill(vm.isCameraReady ? 'Scan in Progress...' : 'Starting Camera...'),
+        _statusPill(
+          vm.isCameraReady ? 'Scan in Progress...' : 'Starting Camera...',
+        ),
         const SizedBox(height: 18),
         _buildFrame(
           child: _buildLiveCamera(vm),
@@ -128,31 +156,57 @@ class _OcrAttendanceViewState extends State<OcrAttendanceView> {
               decoration: BoxDecoration(
                 color: _mint,
                 borderRadius: BorderRadius.circular(2),
-                boxShadow: [BoxShadow(color: _mint.withValues(alpha: 0.8), blurRadius: 12, spreadRadius: 2)],
+                boxShadow: [
+                  BoxShadow(
+                    color: _mint.withValues(alpha: 0.8),
+                    blurRadius: 12,
+                    spreadRadius: 2,
+                  ),
+                ],
               ),
             ),
           ),
         ),
         const SizedBox(height: 16),
-        const Text('Place the matric card within the scan area', style: TextStyle(color: Colors.white60, fontSize: 13)),
+        const Text(
+          'Place the matric card within the scan area',
+          style: TextStyle(color: Colors.white60, fontSize: 13),
+        ),
         const SizedBox(height: 16),
         _buildZoomRow(vm),
         if (vm.errorMessage != null) ...[
           const SizedBox(height: 12),
-          Text(vm.errorMessage!, textAlign: TextAlign.center, style: const TextStyle(color: Color(0xFFF87171), fontSize: 12)),
+          Text(
+            vm.errorMessage!,
+            textAlign: TextAlign.center,
+            style: const TextStyle(color: Color(0xFFF87171), fontSize: 12),
+          ),
         ],
       ],
     );
   }
 
-  Widget _buildConfirmState(OcrAttendanceViewModel vm, AttendanceRecord student) {
+  Widget _buildConfirmState(
+    OcrAttendanceViewModel vm,
+    AttendanceRecord student,
+  ) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         const SizedBox(height: 4),
-        const Text('Confirm student', style: TextStyle(color: Colors.white, fontSize: 24, fontWeight: FontWeight.bold)),
+        const Text(
+          'Confirm student',
+          style: TextStyle(
+            color: Colors.white,
+            fontSize: 24,
+            fontWeight: FontWeight.bold,
+          ),
+        ),
         const SizedBox(height: 4),
-        const Text('Check that the name and student ID match the scanned card.', style: TextStyle(color: Colors.white60, fontSize: 13)),
+        const Text(
+          'Check that the name and student ID match the scanned card.',
+          style: TextStyle(color: Colors.white60, fontSize: 13),
+        ),
         const SizedBox(height: 16),
         _buildFrame(child: _buildFrozenPreview(vm)),
         const SizedBox(height: 18),
@@ -161,12 +215,21 @@ class _OcrAttendanceViewState extends State<OcrAttendanceView> {
           isVerified: false,
           headerLeft: const Text(
             'EXTRACTED DETAILS',
-            style: TextStyle(color: _purple, fontSize: 11, fontWeight: FontWeight.bold, letterSpacing: 0.6),
+            style: TextStyle(
+              color: _purple,
+              fontSize: 11,
+              fontWeight: FontWeight.bold,
+              letterSpacing: 0.6,
+            ),
           ),
         ),
         if (vm.errorMessage != null) ...[
           const SizedBox(height: 10),
-          Text(vm.errorMessage!, textAlign: TextAlign.center, style: const TextStyle(color: Color(0xFFF87171), fontSize: 12)),
+          Text(
+            vm.errorMessage!,
+            textAlign: TextAlign.center,
+            style: const TextStyle(color: Color(0xFFF87171), fontSize: 12),
+          ),
         ],
         const SizedBox(height: 18),
         _primaryButton(
@@ -181,17 +244,26 @@ class _OcrAttendanceViewState extends State<OcrAttendanceView> {
             style: OutlinedButton.styleFrom(
               foregroundColor: Colors.white,
               side: const BorderSide(color: Colors.white38),
-              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(14),
+              ),
             ),
             onPressed: vm.isConfirming ? null : vm.resetToScan,
-            child: const Text('Scan again', style: TextStyle(fontSize: 15, fontWeight: FontWeight.bold)),
+            child: const Text(
+              'Scan again',
+              style: TextStyle(fontSize: 15, fontWeight: FontWeight.bold),
+            ),
           ),
         ),
       ],
     );
   }
 
-  Widget _buildSuccessState(BuildContext context, OcrAttendanceViewModel vm, AttendanceRecord student) {
+  Widget _buildSuccessState(
+    BuildContext context,
+    OcrAttendanceViewModel vm,
+    AttendanceRecord student,
+  ) {
     return Column(
       children: [
         const SizedBox(height: 8),
@@ -227,7 +299,14 @@ class _OcrAttendanceViewState extends State<OcrAttendanceView> {
               children: [
                 Icon(Icons.check, size: 14, color: Color(0xFF059669)),
                 SizedBox(width: 4),
-                Text('VERIFIED PRESENT', style: TextStyle(color: Color(0xFF059669), fontSize: 11, fontWeight: FontWeight.bold)),
+                Text(
+                  'VERIFIED PRESENT',
+                  style: TextStyle(
+                    color: Color(0xFF059669),
+                    fontSize: 11,
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
               ],
             ),
           ),
@@ -236,14 +315,27 @@ class _OcrAttendanceViewState extends State<OcrAttendanceView> {
         _primaryButton(label: 'Next Student', onPressed: vm.resetToScan),
         const SizedBox(height: 6),
         TextButton(
-          onPressed: () => Navigator.pop(context),
-          child: const Text('Done', style: TextStyle(color: Colors.white, fontSize: 15, fontWeight: FontWeight.bold)),
+          onPressed: () {
+            Navigator.of(context).popUntil((route) => route.isFirst);
+          },
+          child: const Text(
+            'Done',
+            style: TextStyle(
+              color: Colors.white,
+              fontSize: 15,
+              fontWeight: FontWeight.bold,
+            ),
+          ),
         ),
       ],
     );
   }
 
-  Widget _primaryButton({required String label, required VoidCallback? onPressed, bool loading = false}) {
+  Widget _primaryButton({
+    required String label,
+    required VoidCallback? onPressed,
+    bool loading = false,
+  }) {
     return SizedBox(
       width: double.infinity,
       height: 50,
@@ -251,12 +343,27 @@ class _OcrAttendanceViewState extends State<OcrAttendanceView> {
         style: ElevatedButton.styleFrom(
           backgroundColor: _purple,
           foregroundColor: Colors.white,
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(14),
+          ),
         ),
         onPressed: onPressed,
         child: loading
-            ? const SizedBox(width: 22, height: 22, child: CircularProgressIndicator(color: Colors.white, strokeWidth: 2.5))
-            : Text(label, style: const TextStyle(fontSize: 15, fontWeight: FontWeight.bold)),
+            ? const SizedBox(
+                width: 22,
+                height: 22,
+                child: CircularProgressIndicator(
+                  color: Colors.white,
+                  strokeWidth: 2.5,
+                ),
+              )
+            : Text(
+                label,
+                style: const TextStyle(
+                  fontSize: 15,
+                  fontWeight: FontWeight.bold,
+                ),
+              ),
       ),
     );
   }
@@ -292,9 +399,16 @@ class _OcrAttendanceViewState extends State<OcrAttendanceView> {
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              Text(vm.cameraError!, textAlign: TextAlign.center, style: const TextStyle(color: Colors.white70)),
+              Text(
+                vm.cameraError!,
+                textAlign: TextAlign.center,
+                style: const TextStyle(color: Colors.white70),
+              ),
               const SizedBox(height: 12),
-              ElevatedButton(onPressed: vm.retryCamera, child: const Text('Retry Camera')),
+              ElevatedButton(
+                onPressed: vm.retryCamera,
+                child: const Text('Retry Camera'),
+              ),
             ],
           ),
         ),
@@ -329,9 +443,19 @@ class _OcrAttendanceViewState extends State<OcrAttendanceView> {
               decoration: BoxDecoration(
                 shape: BoxShape.circle,
                 color: active ? Colors.white12 : Colors.transparent,
-                border: Border.all(color: active ? _frameBorder : Colors.white38, width: 1.5),
+                border: Border.all(
+                  color: active ? _frameBorder : Colors.white38,
+                  width: 1.5,
+                ),
               ),
-              child: Text('${level.toInt()}x', style: const TextStyle(color: Colors.white, fontSize: 13, fontWeight: FontWeight.bold)),
+              child: Text(
+                '${level.toInt()}x',
+                style: const TextStyle(
+                  color: Colors.white,
+                  fontSize: 13,
+                  fontWeight: FontWeight.bold,
+                ),
+              ),
             ),
           ),
         );
@@ -359,7 +483,14 @@ class _OcrAttendanceViewState extends State<OcrAttendanceView> {
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
               headerLeft,
-              Text(secLabel, style: const TextStyle(color: _navyText, fontSize: 13, fontWeight: FontWeight.bold)),
+              Text(
+                secLabel,
+                style: const TextStyle(
+                  color: _navyText,
+                  fontSize: 13,
+                  fontWeight: FontWeight.bold,
+                ),
+              ),
             ],
           ),
           const SizedBox(height: 10),
@@ -370,17 +501,43 @@ class _OcrAttendanceViewState extends State<OcrAttendanceView> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(student.name, style: const TextStyle(color: _navyText, fontSize: 16, fontWeight: FontWeight.bold)),
+                    Text(
+                      student.name,
+                      style: const TextStyle(
+                        color: _navyText,
+                        fontSize: 16,
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
                     const SizedBox(height: 2),
-                    Text(student.matricNumber, style: const TextStyle(color: Colors.black54, fontSize: 13)),
+                    Text(
+                      student.matricNumber,
+                      style: const TextStyle(
+                        color: Colors.black54,
+                        fontSize: 13,
+                      ),
+                    ),
                   ],
                 ),
               ),
               Column(
                 crossAxisAlignment: CrossAxisAlignment.end,
                 children: [
-                  Text(isVerified ? 'Assigned Seat:' : 'Assigned seat', style: const TextStyle(color: _navyText, fontSize: 12)),
-                  Text(seatLabel, style: const TextStyle(color: _navyText, fontSize: 20, fontWeight: FontWeight.bold)),
+                  Text(
+                    isVerified ? 'Assigned Seat:' : 'Assigned seat',
+                    style: const TextStyle(
+                      color: _navyText,
+                      fontSize: 12,
+                    ),
+                  ),
+                  Text(
+                    seatLabel,
+                    style: const TextStyle(
+                      color: _navyText,
+                      fontSize: 20,
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
                 ],
               ),
             ],
@@ -393,8 +550,18 @@ class _OcrAttendanceViewState extends State<OcrAttendanceView> {
   Widget _statusPill(String text) {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 7),
-      decoration: BoxDecoration(color: _mint, borderRadius: BorderRadius.circular(20)),
-      child: Text(text, style: const TextStyle(color: _bg, fontSize: 13, fontWeight: FontWeight.bold)),
+      decoration: BoxDecoration(
+        color: _mint,
+        borderRadius: BorderRadius.circular(20),
+      ),
+      child: Text(
+        text,
+        style: const TextStyle(
+          color: _bg,
+          fontSize: 13,
+          fontWeight: FontWeight.bold,
+        ),
+      ),
     );
   }
 
@@ -412,9 +579,19 @@ class _OcrAttendanceViewState extends State<OcrAttendanceView> {
           children: [
             const Icon(Icons.qr_code_2_rounded, size: 56, color: _mint),
             const SizedBox(height: 12),
-            const Text('QR Scan', style: TextStyle(color: Colors.white, fontSize: 16, fontWeight: FontWeight.bold)),
+            const Text(
+              'QR Scan',
+              style: TextStyle(
+                color: Colors.white,
+                fontSize: 16,
+                fontWeight: FontWeight.bold,
+              ),
+            ),
             const SizedBox(height: 18),
-            _primaryButton(label: 'Switch to OCR Mode', onPressed: () => vm.setQrMode(false)),
+            _primaryButton(
+              label: 'Switch to OCR Mode',
+              onPressed: () => vm.setQrMode(false),
+            ),
           ],
         ),
       ),

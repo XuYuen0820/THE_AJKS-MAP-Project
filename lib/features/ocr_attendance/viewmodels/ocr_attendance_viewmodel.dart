@@ -8,16 +8,17 @@ import '../../attendance_record/models/attendance_model.dart';
 import '../../attendance_record/services/attendance_service.dart';
 import '../models/ocr_scan_result.dart';
 import '../services/ocr_attendance_service.dart';
+import '../../attendance_record/services/firebase_attendance_service.dart';
 
 // Ref: 08_mvvm.md > ViewModel & ChangeNotifier | https://docs.flutter.dev/learn/pathway/tutorial/listenable-builder.md
 class OcrAttendanceViewModel extends ChangeNotifier {
   final OcrAttendanceService _ocr;
-  final AttendanceService _attendance;
+  final FirebaseAttendanceService _attendance;
 
   OcrAttendanceViewModel(this._ocr, this._attendance);
 
   String _sessionId = '';
-  bool isQrMode = false;
+  bool isQrMode = true;
   bool isProcessing = false;
   bool isConfirming = false;
   String? cameraError;
@@ -147,6 +148,11 @@ class OcrAttendanceViewModel extends ChangeNotifier {
       _notify();
     } catch (_) {}
   }
+
+  Future<void> disposeCamera() async {
+  _stopAutoScan();
+  await _ocr.disposeCamera();
+}
 
   Future<void> confirmMarkPresent() async {
     final student = scanResult?.student;

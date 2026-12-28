@@ -46,7 +46,8 @@ class _DashboardViewState extends State<DashboardView> {
 
   @override
   void dispose() {
-    widget.viewModel.dispose();
+    // NOTE: This widget does NOT own the ViewModel — it is passed in by the
+    // parent. Do not dispose it here.
     super.dispose();
   }
 
@@ -56,6 +57,7 @@ class _DashboardViewState extends State<DashboardView> {
       AppRouter.answerScriptCollection,
       arguments: {'user': widget.viewModel.user, 'examId': examId},
     );
+    if (!mounted) return;
     if (!_isAdmin) {
       widget.viewModel.loadMyAssignedZones(examId: _ongoingExamId);
     }
@@ -74,15 +76,15 @@ class _DashboardViewState extends State<DashboardView> {
   }
 
   Future<void> _openProfile() async {
-    final updatedUser = await Navigator.pushNamed(
+    final result = await Navigator.pushNamed(
       context,
       AppRouter.profile,
       arguments: widget.viewModel.user,
-    ) as StaffUser?;
+    );
 
     if (!mounted) return;
-    if (updatedUser != null) {
-      widget.viewModel.updateUser(updatedUser);
+    if (result is StaffUser) {
+      widget.viewModel.updateUser(result);
     } else {
       widget.viewModel.refreshProfile();
     }
@@ -233,6 +235,8 @@ class _DashboardViewState extends State<DashboardView> {
                                 },
                           onExamTap: (exam) =>
                               _openScriptTracking(examId: exam.examId),
+                          refreshToken: 0,
+                          showAllExams: _isAdmin,
                         ),
                         const SizedBox(height: 20),
                         Center(

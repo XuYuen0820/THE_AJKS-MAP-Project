@@ -1,4 +1,3 @@
-// Path: lib/features/collection_assignment/views/assign_area_view.dart
 import 'package:flutter/material.dart';
 
 import '../../../core/models/staff_user.dart';
@@ -20,7 +19,6 @@ class AssignAreaView extends StatefulWidget {
 
 class _AssignAreaViewState extends State<AssignAreaView> {
   final _formKey = GlobalKey<FormState>();
-  // Ref: Flutter Docs > TextField changes - https://docs.flutter.dev/cookbook/forms/text-field-changes
   final _seatStartController = TextEditingController();
   final _seatEndController = TextEditingController();
   StaffUser? _selectedCollector;

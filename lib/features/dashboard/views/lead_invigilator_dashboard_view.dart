@@ -46,8 +46,6 @@ class _LeadInvigilatorDashboardViewState
 
   @override
   void dispose() {
-    // NOTE: This widget does NOT own the ViewModel — it is passed in by the
-    // parent. Do not dispose it here.
     super.dispose();
   }
 

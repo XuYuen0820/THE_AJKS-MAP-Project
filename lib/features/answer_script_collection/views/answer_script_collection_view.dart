@@ -8,7 +8,7 @@ import '../../../core/utils/section_label_helper.dart';
 import '../../../core/widgets/exam_seat_grid.dart';
 import '../../../core/widgets/exora_logo.dart';
 import '../../../core/widgets/responsive_layout.dart';
-import '../../collection_assignment/models/collection_area_assignment.dart';
+import '../models/script_collection_models.dart';
 import '../viewmodels/answer_script_collection_viewmodel.dart';
 
 class AnswerScriptCollectionView extends StatefulWidget {
@@ -74,7 +74,7 @@ class _AnswerScriptCollectionViewState
   }
 
   void _handleSeatTap({
-    required SeatStudent? student,
+    required ScriptSeatStudent? student,
     required int seatNum,
     required bool isLandscape,
   }) {
@@ -355,7 +355,7 @@ class _AnswerScriptCollectionViewState
     );
   }
 
-  void _showStudentScriptSheet(SeatStudent? initialStudent, int seatNum) {
+  void _showStudentScriptSheet(ScriptSeatStudent? initialStudent, int seatNum) {
     showModalBottomSheet(
       context: context,
       backgroundColor: Colors.white,
@@ -950,7 +950,7 @@ class _AnswerScriptCollectionViewState
         final int rows = exam?.seatRows ?? 10;
         final int cols = exam?.seatColumns ?? 7;
         final List<int> aisles = exam?.aisleAfterRows ?? const [5];
-        final List<int> colAisles = exam?.aisleAfterColumns ?? const [1, 4];
+        final List<int> colAisles = exam?.aisleAfterColumns ?? const [0, 3];
         final String hallType = exam?.hallType ?? 'BT';
 
         final String headerTitle;
@@ -986,6 +986,27 @@ class _AnswerScriptCollectionViewState
               child: vm.isLoading && exam == null
                   ? const Center(
                       child: CircularProgressIndicator(color: Colors.white),
+                    )
+                  : vm.errorMessage != null && exam == null
+                  ? Center(
+                      child: Padding(
+                        padding: const EdgeInsets.all(24),
+                        child: Column(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Text(
+                              'Error loading ${vm.examId}:\n${vm.errorMessage}',
+                              textAlign: TextAlign.center,
+                              style: const TextStyle(color: Colors.white),
+                            ),
+                            const SizedBox(height: 12),
+                            ElevatedButton(
+                              onPressed: vm.loadData,
+                              child: const Text('Retry'),
+                            ),
+                          ],
+                        ),
+                      ),
                     )
                   : ResponsiveLayout(
                       portrait: _buildPortraitLayout(

@@ -1,4 +1,3 @@
-// Path: lib/core/widgets/responsive_layout.dart
 import 'package:flutter/material.dart';
 
 class ResponsiveLayout extends StatelessWidget {
@@ -13,7 +12,6 @@ class ResponsiveLayout extends StatelessWidget {
     this.tabletBreakpoint = 600,
   });
 
-  /// Helper to check if current context should use landscape split mode.
   static bool isLandscapeTablet(
     BuildContext context, {
     double breakpoint = 600,
@@ -25,7 +23,6 @@ class ResponsiveLayout extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    // Default is portrait
     if (landscape != null &&
         isLandscapeTablet(context, breakpoint: tabletBreakpoint)) {
       return landscape!;

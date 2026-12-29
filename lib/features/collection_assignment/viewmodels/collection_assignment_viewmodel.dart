@@ -1,11 +1,9 @@
-// Path: lib/features/collection_assignment/viewmodels/collection_assignment_viewmodel.dart
 import 'package:flutter/foundation.dart';
 
 import '../../../core/models/staff_user.dart';
 import '../models/collection_area_assignment.dart';
 import '../services/collection_assignment_service.dart';
 
-// Ref: 08_mvvm.md > ViewModel & ChangeNotifier | https://docs.flutter.dev/learn/pathway/tutorial/listenable-builder.md
 class CollectionAssignmentViewModel extends ChangeNotifier {
   final CollectionAssignmentService _service;
 
@@ -214,7 +212,6 @@ class CollectionAssignmentViewModel extends ChangeNotifier {
     return idx < 0 ? 0 : idx;
   }
 
-  /// CREATE: Assign seat range (automatically merges if adjacent to collector's existing zone)
   Future<String?> assignCollectionArea({
     required int seatStart,
     required int seatEnd,

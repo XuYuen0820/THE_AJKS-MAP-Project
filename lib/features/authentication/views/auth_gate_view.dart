@@ -1,5 +1,5 @@
-// Path: lib/features/authentication/views/auth_gate_view.dart
 import 'package:flutter/material.dart';
+
 import '../../../app/dependencies.dart';
 import '../../dashboard/views/dashboard_view.dart';
 import '../../dashboard/views/admin_dashboard_view.dart';
@@ -20,7 +20,6 @@ class AuthGateView extends StatefulWidget {
 class _AuthGateViewState extends State<AuthGateView> {
   @override
   Widget build(BuildContext context) {
-    // Ref: 08_mvvm.md > ListenableBuilder | https://docs.flutter.dev/learn/pathway/tutorial/listenable-builder.md
     return ListenableBuilder(
       listenable: widget.viewModel,
       builder: (context, _) {

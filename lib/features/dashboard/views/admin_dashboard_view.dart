@@ -26,12 +26,14 @@ class AdminDashboardView extends StatefulWidget {
 
 class _AdminDashboardViewState extends State<AdminDashboardView> {
   static const String _ongoingExamId = 'exam003';
+  int _refreshToken = 0;
 
   @override
   void initState() {
     super.initState();
     widget.viewModel.initUser(widget.user);
     widget.viewModel.refreshProfile();
+    widget.viewModel.loadExams();
   }
 
   @override
@@ -215,17 +217,19 @@ class _AdminDashboardViewState extends State<AdminDashboardView> {
                             currentUser: user,
                             showAllExams: true,
                             roleBadgeText: 'ADMIN',
+                            exams: widget.viewModel.exams,
+                            membersByExamId: widget.viewModel.membersByExamId,
+                            isLoading: widget.viewModel.loadingExams,
+                            error: widget.viewModel.examsError,
+                            onRetry: () {
+                              setState(() => _refreshToken++);
+                              widget.viewModel.loadExams();
+                            },
+                            messageCountStreamBuilder:
+                                widget.viewModel.streamMessageCount,
+                            refreshToken: _refreshToken,
                             onExamTap: (exam) =>
                                 _openCollectionOverview(examId: exam.examId),
-                            exams: const [],
-                            membersByExamId: const {},
-                            isLoading: false,
-                            error: '',
-                            onRetry: () {},
-                            messageCountStreamBuilder: (String examId) {
-                              return const Stream<int>.empty();
-                            },
-                            refreshToken: 0,
                           ),
                           const SizedBox(height: 24),
                           Center(

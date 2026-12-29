@@ -1,4 +1,3 @@
-// Path: lib/features/hall_chat/viewmodels/hall_chat_viewmodel.dart
 import 'package:flutter/foundation.dart';
 
 import '../../../core/models/staff_user.dart';
@@ -6,7 +5,6 @@ import '../../collection_assignment/models/collection_area_assignment.dart';
 import '../models/hall_chat_models.dart';
 import '../services/hall_chat_service.dart';
 
-// Ref: 08_mvvm.md > ViewModel & ChangeNotifier | https://docs.flutter.dev/learn/pathway/tutorial/listenable-builder.md
 class HallChatViewModel extends ChangeNotifier {
   final HallChatService _service;
 
@@ -93,10 +91,7 @@ class HallChatViewModel extends ChangeNotifier {
     }).toList();
   }
 
-  Future<bool> sendMessage(
-    String text, {
-    EmergencyTagType? overrideTag,
-  }) async {
+  Future<bool> sendMessage(String text, {EmergencyTagType? overrideTag}) async {
     final targetExam = exam;
     if (targetExam == null || !isUserAssigned) {
       errorMessage = 'Only assigned hall invigilators can send messages.';
@@ -165,9 +160,11 @@ class HallChatViewModel extends ChangeNotifier {
 
   String memberNamesSummary() {
     if (members.isEmpty) return 'Loading hall staff...';
-    return members.map((m) {
-      if (m.user.staffId == currentUser.staffId) return 'You';
-      return m.user.name;
-    }).join(', ');
+    return members
+        .map((m) {
+          if (m.user.staffId == currentUser.staffId) return 'You';
+          return m.user.name;
+        })
+        .join(', ');
   }
 }

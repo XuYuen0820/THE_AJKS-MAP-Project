@@ -1,4 +1,3 @@
-// Path: lib/features/collection_assignment/services/firebase_collection_assignment_service.dart
 import 'package:cloud_firestore/cloud_firestore.dart';
 
 import '../../../core/models/staff_user.dart';
@@ -20,7 +19,6 @@ class FirebaseCollectionAssignmentService
     return _allowedStaffNames.contains(name.trim().toUpperCase());
   }
 
-  // Ref: .docs/firebase/firestore-get-data.md — doc().get()
   @override
   Future<ExamSessionInfo> fetchExamSession(String examId) async {
     final doc = await _firestore.collection('exams').doc(examId).get();
@@ -114,7 +112,6 @@ class FirebaseCollectionAssignmentService
     return list;
   }
 
-  // Ref: .docs/firebase/firestore-add-data.md — doc().set()
   @override
   Future<void> createAssignment(CollectionAreaAssignment assignment) async {
     final existingSnap = await _firestore

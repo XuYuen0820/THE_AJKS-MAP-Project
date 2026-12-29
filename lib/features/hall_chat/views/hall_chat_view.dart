@@ -1,4 +1,3 @@
-// Path: lib/features/hall_chat/views/hall_chat_view.dart
 import 'package:flutter/material.dart';
 
 import '../../../core/models/staff_user.dart';
@@ -69,7 +68,11 @@ class _HallChatViewState extends State<HallChatView> {
     if (upper.contains('DSI') || upper.contains('DEWAN SULTAN ISKANDAR')) {
       return 'DSI';
     }
-    final words = venue.trim().split(RegExp(r'\s+')).where((w) => w.isNotEmpty).toList();
+    final words = venue
+        .trim()
+        .split(RegExp(r'\s+'))
+        .where((w) => w.isNotEmpty)
+        .toList();
     if (words.isEmpty) return 'HALL';
     return words.first.replaceAll(',', '').toUpperCase();
   }
@@ -447,267 +450,255 @@ class _HallChatViewState extends State<HallChatView> {
           body: widget.viewModel.isLoadingMeta && exam == null
               ? const Center(child: CircularProgressIndicator())
               : !widget.viewModel.isUserAssigned
-                  ? _buildAccessRestricted(exam)
-                  : Column(
-                      children: [
-                        if (widget.viewModel.isSearchOpen)
-                          Container(
-                            color: const Color(0xFF1E1B4B),
-                            padding: const EdgeInsets.fromLTRB(12, 0, 12, 10),
-                            child: TextField(
-                              controller: _searchController,
-                              autofocus: true,
-                              onChanged: widget.viewModel.updateSearchQuery,
-                              style: const TextStyle(
-                                color: Colors.white,
-                                fontSize: 12.5,
-                              ),
-                              decoration: InputDecoration(
-                                hintText:
-                                    'Search alerts, invigilators, or seat numbers...',
-                                hintStyle: const TextStyle(
-                                  color: Color(0xFFA5B4FC),
-                                  fontSize: 12,
-                                ),
-                                prefixIcon: const Icon(
-                                  Icons.search_rounded,
-                                  color: Color(0xFFA5B4FC),
-                                  size: 18,
-                                ),
-                                suffixIcon: IconButton(
-                                  onPressed: () {
-                                    _searchController.clear();
-                                    widget.viewModel.toggleSearch();
-                                  },
-                                  icon: const Icon(
-                                    Icons.close_rounded,
-                                    color: Color(0xFFA5B4FC),
-                                    size: 18,
-                                  ),
-                                ),
-                                filled: true,
-                                fillColor: Colors.white.withValues(alpha: 0.12),
-                                contentPadding: const EdgeInsets.symmetric(
-                                  vertical: 8,
-                                ),
-                                border: OutlineInputBorder(
-                                  borderRadius: BorderRadius.circular(12),
-                                  borderSide: BorderSide.none,
-                                ),
-                              ),
-                            ),
-                          ),
-
-                        // Pinned Notice Banner
-                        Container(
-                          width: double.infinity,
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 14,
-                            vertical: 8,
-                          ),
-                          decoration: const BoxDecoration(
+              ? _buildAccessRestricted(exam)
+              : Column(
+                  children: [
+                    if (widget.viewModel.isSearchOpen)
+                      Container(
+                        color: const Color(0xFF1E1B4B),
+                        padding: const EdgeInsets.fromLTRB(12, 0, 12, 10),
+                        child: TextField(
+                          controller: _searchController,
+                          autofocus: true,
+                          onChanged: widget.viewModel.updateSearchQuery,
+                          style: const TextStyle(
                             color: Colors.white,
-                            border: Border(
-                              bottom: BorderSide(color: Color(0xFFE0E7FF)),
-                            ),
+                            fontSize: 12.5,
                           ),
-                          child: Row(
-                            children: [
-                              Container(
-                                width: 24,
-                                height: 24,
-                                decoration: BoxDecoration(
-                                  color: const Color(0xFFE0E7FF),
-                                  borderRadius: BorderRadius.circular(7),
-                                ),
-                                alignment: Alignment.center,
-                                child: const Text(
-                                  '📌',
-                                  style: TextStyle(fontSize: 12),
-                                ),
+                          decoration: InputDecoration(
+                            hintText: 'Search alerts, invigilators, or seat numbers...',
+                            hintStyle: const TextStyle(
+                              color: Color(0xFFA5B4FC),
+                              fontSize: 12,
+                            ),
+                            prefixIcon: const Icon(
+                              Icons.search_rounded,
+                              color: Color(0xFFA5B4FC),
+                              size: 18,
+                            ),
+                            suffixIcon: IconButton(
+                              onPressed: () {
+                                _searchController.clear();
+                                widget.viewModel.toggleSearch();
+                              },
+                              icon: const Icon(
+                                Icons.close_rounded,
+                                color: Color(0xFFA5B4FC),
+                                size: 18,
                               ),
-                              const SizedBox(width: 8),
-                              Expanded(
-                                child: Column(
-                                  crossAxisAlignment: CrossAxisAlignment.start,
-                                  children: [
-                                    const Text(
-                                      'PINNED HALL CHANNEL NOTICE',
-                                      style: TextStyle(
-                                        fontSize: 9.5,
-                                        fontWeight: FontWeight.w800,
-                                        color: Color(0xFF312E81),
-                                        letterSpacing: 0.4,
-                                      ),
-                                    ),
-                                    Text(
-                                      'Exam ${exam?.time ?? ''} • Long-press or tap ⋮ on your message to Edit / Delete',
-                                      overflow: TextOverflow.ellipsis,
-                                      style: const TextStyle(
-                                        fontSize: 10.5,
-                                        color: Color(0xFF475569),
-                                      ),
-                                    ),
-                                  ],
-                                ),
-                              ),
-                              TextButton(
-                                onPressed: () =>
-                                    _openChannelInfo(initialTabIndex: 2),
-                                style: TextButton.styleFrom(
-                                  padding: const EdgeInsets.symmetric(
-                                    horizontal: 8,
-                                    vertical: 4,
-                                  ),
-                                  minimumSize: Size.zero,
-                                  tapTargetSize:
-                                      MaterialTapTargetSize.shrinkWrap,
-                                ),
-                                child: const Text(
-                                  'SOP →',
-                                  style: TextStyle(
-                                    fontSize: 11,
-                                    fontWeight: FontWeight.w800,
-                                    color: Color(0xFF4338CA),
-                                  ),
-                                ),
-                              ),
-                            ],
+                            ),
+                            filled: true,
+                            fillColor: Colors.white.withValues(alpha: 0.12),
+                            contentPadding: const EdgeInsets.symmetric(
+                              vertical: 8,
+                            ),
+                            border: OutlineInputBorder(
+                              borderRadius: BorderRadius.circular(12),
+                              borderSide: BorderSide.none,
+                            ),
                           ),
                         ),
+                      ),
 
-                        // Real-time Messages Viewport
-                        Expanded(
-                          child: StreamBuilder<List<HallChatMessage>>(
-                            stream: widget.viewModel.messagesStream,
-                            builder: (context, snapshot) {
-                              if (snapshot.hasError) {
-                                return Center(
-                                  child: Padding(
-                                    padding: const EdgeInsets.all(24),
-                                    child: Text(
-                                      'Unable to load messages: ${snapshot.error}',
-                                      textAlign: TextAlign.center,
-                                      style: const TextStyle(
-                                        color: Color(0xFFDC2626),
-                                        fontSize: 13,
-                                      ),
+                    Container(
+                      width: double.infinity,
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 14,
+                        vertical: 8,
+                      ),
+                      decoration: const BoxDecoration(
+                        color: Colors.white,
+                        border: Border(
+                          bottom: BorderSide(color: Color(0xFFE0E7FF)),
+                        ),
+                      ),
+                      child: Row(
+                        children: [
+                          Container(
+                            width: 24,
+                            height: 24,
+                            decoration: BoxDecoration(
+                              color: const Color(0xFFE0E7FF),
+                              borderRadius: BorderRadius.circular(7),
+                            ),
+                            alignment: Alignment.center,
+                            child: const Text(
+                              '📌',
+                              style: TextStyle(fontSize: 12),
+                            ),
+                          ),
+                          const SizedBox(width: 8),
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                const Text(
+                                  'PINNED HALL CHANNEL NOTICE',
+                                  style: TextStyle(
+                                    fontSize: 9.5,
+                                    fontWeight: FontWeight.w800,
+                                    color: Color(0xFF312E81),
+                                    letterSpacing: 0.4,
+                                  ),
+                                ),
+                                Text(
+                                  'Exam ${exam?.time ?? ''} • Long-press or tap ⋮ on your message to Edit / Delete',
+                                  overflow: TextOverflow.ellipsis,
+                                  style: const TextStyle(
+                                    fontSize: 10.5,
+                                    color: Color(0xFF475569),
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                          TextButton(
+                            onPressed: () =>
+                                _openChannelInfo(initialTabIndex: 2),
+                            style: TextButton.styleFrom(
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 8,
+                                vertical: 4,
+                              ),
+                              minimumSize: Size.zero,
+                              tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                            ),
+                            child: const Text(
+                              'SOP →',
+                              style: TextStyle(
+                                fontSize: 11,
+                                fontWeight: FontWeight.w800,
+                                color: Color(0xFF4338CA),
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+
+                    // Real-time Messages Viewport
+                    Expanded(
+                      child: StreamBuilder<List<HallChatMessage>>(
+                        stream: widget.viewModel.messagesStream,
+                        builder: (context, snapshot) {
+                          if (snapshot.hasError) {
+                            return Center(
+                              child: Padding(
+                                padding: const EdgeInsets.all(24),
+                                child: Text(
+                                  'Unable to load messages: ${snapshot.error}',
+                                  textAlign: TextAlign.center,
+                                  style: const TextStyle(
+                                    color: Color(0xFFDC2626),
+                                    fontSize: 13,
+                                  ),
+                                ),
+                              ),
+                            );
+                          }
+
+                          if (snapshot.connectionState ==
+                                  ConnectionState.waiting &&
+                              !snapshot.hasData) {
+                            return const Center(
+                              child: CircularProgressIndicator(),
+                            );
+                          }
+
+                          final allMessages = snapshot.data ?? [];
+                          if (allMessages.length > _lastMessageCount) {
+                            _lastMessageCount = allMessages.length;
+                            _scrollToBottom();
+                          }
+
+                          final filtered = widget.viewModel.filterMessages(
+                            allMessages,
+                          );
+
+                          return ListView(
+                            controller: _scrollController,
+                            padding: const EdgeInsets.fromLTRB(14, 10, 14, 14),
+                            children: [
+                              Center(
+                                child: Container(
+                                  margin: const EdgeInsets.only(bottom: 12),
+                                  padding: const EdgeInsets.symmetric(
+                                    horizontal: 12,
+                                    vertical: 5,
+                                  ),
+                                  decoration: BoxDecoration(
+                                    color: const Color(0xFFEEF2FF),
+                                    borderRadius: BorderRadius.circular(999),
+                                    border: Border.all(
+                                      color: const Color(0xFFC7D2FE),
                                     ),
                                   ),
-                                );
-                              }
-
-                              if (snapshot.connectionState ==
-                                      ConnectionState.waiting &&
-                                  !snapshot.hasData) {
-                                return const Center(
-                                  child: CircularProgressIndicator(),
-                                );
-                              }
-
-                              final allMessages = snapshot.data ?? [];
-                              if (allMessages.length > _lastMessageCount) {
-                                _lastMessageCount = allMessages.length;
-                                _scrollToBottom();
-                              }
-
-                              final filtered = widget.viewModel.filterMessages(
-                                allMessages,
-                              );
-
-                              return ListView(
-                                controller: _scrollController,
-                                padding: const EdgeInsets.fromLTRB(
-                                  14,
-                                  10,
-                                  14,
-                                  14,
+                                  child: Row(
+                                    mainAxisSize: MainAxisSize.min,
+                                    children: [
+                                      Container(
+                                        width: 6,
+                                        height: 6,
+                                        decoration: const BoxDecoration(
+                                          color: Color(0xFF6366F1),
+                                          shape: BoxShape.circle,
+                                        ),
+                                      ),
+                                      const SizedBox(width: 6),
+                                      Text(
+                                        'Live Stream: exams/${exam?.examId ?? widget.examId}/messages',
+                                        style: const TextStyle(
+                                          fontSize: 10,
+                                          fontWeight: FontWeight.w700,
+                                          color: Color(0xFF3730A3),
+                                        ),
+                                      ),
+                                    ],
+                                  ),
                                 ),
-                                children: [
-                                  Center(
+                              ),
+                              if (filtered.isEmpty)
+                                Padding(
+                                  padding: const EdgeInsets.only(top: 40),
+                                  child: Center(
                                     child: Container(
-                                      margin: const EdgeInsets.only(bottom: 12),
                                       padding: const EdgeInsets.symmetric(
-                                        horizontal: 12,
-                                        vertical: 5,
+                                        horizontal: 16,
+                                        vertical: 10,
                                       ),
                                       decoration: BoxDecoration(
-                                        color: const Color(0xFFEEF2FF),
-                                        borderRadius: BorderRadius.circular(
-                                          999,
-                                        ),
+                                        color: Colors.white,
+                                        borderRadius: BorderRadius.circular(16),
                                         border: Border.all(
-                                          color: const Color(0xFFC7D2FE),
+                                          color: const Color(0xFFE0E7FF),
                                         ),
                                       ),
-                                      child: Row(
-                                        mainAxisSize: MainAxisSize.min,
-                                        children: [
-                                          Container(
-                                            width: 6,
-                                            height: 6,
-                                            decoration: const BoxDecoration(
-                                              color: Color(0xFF6366F1),
-                                              shape: BoxShape.circle,
-                                            ),
-                                          ),
-                                          const SizedBox(width: 6),
-                                          Text(
-                                            'Live Stream: exams/${exam?.examId ?? widget.examId}/messages',
-                                            style: const TextStyle(
-                                              fontSize: 10,
-                                              fontWeight: FontWeight.w700,
-                                              color: Color(0xFF3730A3),
-                                            ),
-                                          ),
-                                        ],
+                                      child: Text(
+                                        widget.viewModel.searchQuery.isEmpty
+                                            ? 'No messages yet. Send a hall update or quick alert below.'
+                                            : 'No matching messages found in Hall $hallCode channel.',
+                                        textAlign: TextAlign.center,
+                                        style: const TextStyle(
+                                          fontSize: 12,
+                                          color: Color(0xFF64748B),
+                                          fontWeight: FontWeight.w600,
+                                        ),
                                       ),
                                     ),
                                   ),
-                                  if (filtered.isEmpty)
-                                    Padding(
-                                      padding: const EdgeInsets.only(top: 40),
-                                      child: Center(
-                                        child: Container(
-                                          padding: const EdgeInsets.symmetric(
-                                            horizontal: 16,
-                                            vertical: 10,
-                                          ),
-                                          decoration: BoxDecoration(
-                                            color: Colors.white,
-                                            borderRadius: BorderRadius.circular(
-                                              16,
-                                            ),
-                                            border: Border.all(
-                                              color: const Color(0xFFE0E7FF),
-                                            ),
-                                          ),
-                                          child: Text(
-                                            widget.viewModel.searchQuery.isEmpty
-                                                ? 'No messages yet. Send a hall update or quick alert below.'
-                                                : 'No matching messages found in Hall $hallCode channel.',
-                                            textAlign: TextAlign.center,
-                                            style: const TextStyle(
-                                              fontSize: 12,
-                                              color: Color(0xFF64748B),
-                                              fontWeight: FontWeight.w600,
-                                            ),
-                                          ),
-                                        ),
-                                      ),
-                                    )
-                                  else
-                                    ...filtered.map(_buildMessageBubble),
-                                ],
-                              );
-                            },
-                          ),
-                        ),
-
-                        // Bottom Quick-Tags & Composer
-                        _buildComposer(),
-                      ],
+                                )
+                              else
+                                ...filtered.map(_buildMessageBubble),
+                            ],
+                          );
+                        },
+                      ),
                     ),
+
+                    // Bottom Quick-Tags & Composer
+                    _buildComposer(),
+                  ],
+                ),
         );
       },
     );
@@ -745,7 +736,10 @@ class _HallChatViewState extends State<HallChatView> {
               Text(
                 'Your staff ID (${widget.user.staffId}) is not listed in ${exam?.courseCode ?? widget.examId} assigned invigilators.',
                 textAlign: TextAlign.center,
-                style: const TextStyle(fontSize: 12.5, color: Color(0xFF64748B)),
+                style: const TextStyle(
+                  fontSize: 12.5,
+                  color: Color(0xFF64748B),
+                ),
               ),
             ],
           ),
@@ -781,9 +775,7 @@ class _HallChatViewState extends State<HallChatView> {
               bottomRight: const Radius.circular(16),
             ),
             border: Border.all(
-              color: isMine
-                  ? const Color(0xFFC4B5FD)
-                  : const Color(0xFFE2E8F0),
+              color: isMine ? const Color(0xFFC4B5FD) : const Color(0xFFE2E8F0),
             ),
             boxShadow: const [
               BoxShadow(
@@ -814,8 +806,8 @@ class _HallChatViewState extends State<HallChatView> {
                                 ? const Color(0xFF312E81)
                                 : msg.senderRole.toLowerCase() ==
                                       'lead invigilator'
-                                    ? const Color(0xFF92400E)
-                                    : const Color(0xFF1E293B),
+                                ? const Color(0xFF92400E)
+                                : const Color(0xFF1E293B),
                           ),
                         ),
                         if (!isMine)

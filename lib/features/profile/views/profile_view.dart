@@ -1,4 +1,3 @@
-// Path: lib/features/profile/views/profile_view.dart
 import 'dart:convert';
 
 import 'package:flutter/material.dart';

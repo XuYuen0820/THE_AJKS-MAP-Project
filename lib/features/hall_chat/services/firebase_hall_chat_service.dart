@@ -1,4 +1,3 @@
-// Path: lib/features/hall_chat/services/firebase_hall_chat_service.dart
 import 'package:cloud_firestore/cloud_firestore.dart';
 
 import '../../../core/models/staff_user.dart';
@@ -9,7 +8,6 @@ import 'hall_chat_service.dart';
 class FirebaseHallChatService implements HallChatService {
   final FirebaseFirestore _firestore = FirebaseFirestore.instance;
 
-  // Ref: .docs/firebase/firestore-get-data.md — collection().get()
   @override
   Future<List<ExamSessionInfo>> fetchAllExams() async {
     final snap = await _firestore.collection('exams').get();
@@ -106,7 +104,6 @@ class FirebaseHallChatService implements HallChatService {
     return members;
   }
 
-  // Ref: .docs/firebase/firestore-listen.md — snapshots()
   @override
   Stream<List<HallChatMessage>> streamMessages(String examId) {
     return _firestore
@@ -132,7 +129,6 @@ class FirebaseHallChatService implements HallChatService {
         .map((snap) => snap.docs.length);
   }
 
-  // Ref: .docs/firebase/firestore-add-data.md — collection().add()
   @override
   Future<void> sendMessage({
     required String examId,
@@ -185,7 +181,6 @@ class FirebaseHallChatService implements HallChatService {
         });
   }
 
-  // Ref: .docs/firebase/firestore-delete-data.md — doc().delete()
   @override
   Future<void> deleteMessage({
     required String examId,

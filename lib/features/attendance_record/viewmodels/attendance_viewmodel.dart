@@ -34,7 +34,6 @@ class AttendanceViewModel extends ChangeNotifier {
 
   bool get isDKHall => hallType.toUpperCase() == 'DK';
 
-  /// Only ongoing DK exams can have attendance marked/updated.
   bool get isOngoingExam => isDKHall;
 
   void init({
@@ -196,14 +195,14 @@ class AttendanceViewModel extends ChangeNotifier {
     return list;
   }
 
-  Future<String?> toggleAttendance(AttendanceRecord record) async {
+  Future<String?> setAttendanceStatus(
+    AttendanceRecord record,
+    AttendanceStatus newStatus,
+  ) async {
     if (!isOngoingExam) {
       return 'Attendance can only be updated for ongoing exams (DK).';
     }
-
-    final newStatus = record.isPresent
-        ? AttendanceStatus.absent
-        : AttendanceStatus.present;
+    if (record.status == newStatus) return null;
 
     final index = allRecords.indexWhere((r) => r.id == record.id);
     if (index != -1) {
@@ -220,13 +219,20 @@ class AttendanceViewModel extends ChangeNotifier {
       );
       return null;
     } catch (e) {
-      debugPrint('Toggle Error: $e');
+      debugPrint('Set Attendance Error: $e');
       if (index != -1) {
         allRecords[index] = record;
         notifyListeners();
       }
       return e.toString();
     }
+  }
+
+  Future<String?> toggleAttendance(AttendanceRecord record) async {
+    final newStatus = record.isPresent
+        ? AttendanceStatus.absent
+        : AttendanceStatus.present;
+    return setAttendanceStatus(record, newStatus);
   }
 
   int get totalCandidates => filteredRecords.length;

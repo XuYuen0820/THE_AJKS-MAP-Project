@@ -1,4 +1,3 @@
-// Path: lib/features/dashboard/views/dashboard_view.dart
 import 'package:flutter/material.dart';
 
 import '../../../app/router.dart';
@@ -16,11 +15,7 @@ class DashboardView extends StatefulWidget {
   final StaffUser user;
   final DashboardViewModel viewModel;
 
-  const DashboardView({
-    super.key,
-    required this.user,
-    required this.viewModel,
-  });
+  const DashboardView({super.key, required this.user, required this.viewModel});
 
   @override
   State<DashboardView> createState() => _DashboardViewState();
@@ -46,8 +41,6 @@ class _DashboardViewState extends State<DashboardView> {
 
   @override
   void dispose() {
-    // NOTE: This widget does NOT own the ViewModel — it is passed in by the
-    // parent. Do not dispose it here.
     super.dispose();
   }
 
@@ -122,7 +115,6 @@ class _DashboardViewState extends State<DashboardView> {
 
   @override
   Widget build(BuildContext context) {
-    // Ref: 08_mvvm.md > ListenableBuilder | https://docs.flutter.dev/learn/pathway/tutorial/listenable-builder.md
     return ListenableBuilder(
       listenable: widget.viewModel,
       builder: (context, _) {

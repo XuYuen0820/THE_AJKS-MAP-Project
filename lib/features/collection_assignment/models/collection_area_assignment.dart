@@ -1,4 +1,3 @@
-// Path: lib/features/collection_assignment/models/collection_area_assignment.dart
 class ExamSessionInfo {
   final String examId;
   final String courseCode;
@@ -9,12 +8,12 @@ class ExamSessionInfo {
   final String section;
   final int seatStart;
   final int seatEnd;
-  final String hallType; // 'BT', 'MPK', or 'DK'
+  final String hallType;
   final int seatRows;
   final int seatColumns;
   final List<int> aisleAfterRows;
   final List<int> aisleAfterColumns;
-  final String status; // 'ongoing' or 'upcoming'
+  final String status;
   final bool canAssignSeats;
   final List<String> assignedStaffIds;
   final Map<String, String> sectionInvigilators;

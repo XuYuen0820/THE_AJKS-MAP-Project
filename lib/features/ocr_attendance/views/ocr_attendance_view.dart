@@ -1,4 +1,3 @@
-// Path: lib/features/ocr_attendance/views/ocr_attendance_view.dart
 import 'dart:io';
 
 import 'package:camera/camera.dart';
@@ -38,7 +37,6 @@ class _OcrAttendanceViewState extends State<OcrAttendanceView> {
 
   @override
   void dispose() {
-    // NOTE: if the parent owns the ViewModel, do NOT dispose here.
     widget.viewModel.dispose();
     super.dispose();
   }
@@ -52,8 +50,7 @@ class _OcrAttendanceViewState extends State<OcrAttendanceView> {
         final confirmStudent = vm.scanResult?.student;
         final verifiedStudent = vm.verifiedStudent;
 
-        final showControls =
-            confirmStudent == null && verifiedStudent == null;
+        final showControls = confirmStudent == null && verifiedStudent == null;
 
         return Scaffold(
           backgroundColor: _bg,
@@ -117,10 +114,7 @@ class _OcrAttendanceViewState extends State<OcrAttendanceView> {
             style: TextButton.styleFrom(
               foregroundColor: Colors.white,
               backgroundColor: Colors.white12,
-              padding: const EdgeInsets.symmetric(
-                horizontal: 12,
-                vertical: 6,
-              ),
+              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
               shape: RoundedRectangleBorder(
                 borderRadius: BorderRadius.circular(20),
               ),
@@ -379,13 +373,7 @@ class _OcrAttendanceViewState extends State<OcrAttendanceView> {
         ),
         child: ClipRRect(
           borderRadius: BorderRadius.circular(22),
-          child: Stack(
-            fit: StackFit.expand,
-            children: [
-              child,
-              ?overlay,
-            ],
-          ),
+          child: Stack(fit: StackFit.expand, children: [child, ?overlay]),
         ),
       ),
     );
@@ -525,10 +513,7 @@ class _OcrAttendanceViewState extends State<OcrAttendanceView> {
                 children: [
                   Text(
                     isVerified ? 'Assigned Seat:' : 'Assigned seat',
-                    style: const TextStyle(
-                      color: _navyText,
-                      fontSize: 12,
-                    ),
+                    style: const TextStyle(color: _navyText, fontSize: 12),
                   ),
                   Text(
                     seatLabel,

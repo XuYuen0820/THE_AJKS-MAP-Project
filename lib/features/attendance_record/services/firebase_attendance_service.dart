@@ -1,4 +1,3 @@
-// Path: lib/features/attendance_record/services/firebase_attendance_service.dart
 import 'package:cloud_firestore/cloud_firestore.dart';
 
 import '../models/attendance_model.dart';
@@ -9,8 +8,6 @@ class FirebaseAttendanceService implements AttendanceService {
 
   CollectionReference get _studentsRef => _db.collection('student');
 
-  // Ref: .docs/firebase/firestore-listen.md > Get realtime updates with Cloud Firestore (snapshots())
-  // Ref: 08_mvvm.md > Discussion #8 (Prefer Stream-based service interfaces for realtime updates)
   @override
   Stream<List<AttendanceRecord>> watchExamAttendance(String sessionId) {
     return _studentsRef
@@ -23,7 +20,6 @@ class FirebaseAttendanceService implements AttendanceService {
         );
   }
 
-  // Ref: .docs/firebase/firestore-get-data.md > Get data with Cloud Firestore (doc().get())
   @override
   Future<Map> fetchExamHallLayout(String sessionId) async {
     final examDoc = await _db.collection('exams').doc(sessionId).get();
@@ -72,7 +68,6 @@ class FirebaseAttendanceService implements AttendanceService {
     };
   }
 
-  // Ref: .docs/firebase/firestore-add-data.md > Update a document (doc().update())
   @override
   Future<void> setAttendanceStatus({
     required String sessionId,

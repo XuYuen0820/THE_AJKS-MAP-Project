@@ -38,7 +38,6 @@ class QrAttendanceViewModel extends ChangeNotifier {
     _isCameraReady = false;
     _cameraError = null;
 
-    // Let the MobileScanner widget mount first, then mark camera as ready.
     WidgetsBinding.instance.addPostFrameCallback((_) {
       _isCameraReady = true;
       notifyListeners();
@@ -76,7 +75,9 @@ class QrAttendanceViewModel extends ChangeNotifier {
   }
 
   Future<void> onQrScanned(String rawValue) async {
-    if (_isProcessing || _scanResult != null || _verifiedStudent != null) return;
+    if (_isProcessing || _scanResult != null || _verifiedStudent != null) {
+      return;
+    }
 
     _isProcessing = true;
     _errorMessage = null;
@@ -123,5 +124,4 @@ class QrAttendanceViewModel extends ChangeNotifier {
       notifyListeners();
     }
   }
-
 }

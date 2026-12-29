@@ -1,4 +1,3 @@
-// Path: lib/features/ocr_attendance/models/ocr_scan_result.dart
 import '../../attendance_record/models/attendance_model.dart';
 
 class OcrScanResult {

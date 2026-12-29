@@ -44,9 +44,6 @@ class _InvigilatorDashboardViewState extends State<InvigilatorDashboardView> {
 
   @override
   void dispose() {
-    // NOTE: This widget does NOT own the ViewModel — it is passed in by the
-    // parent. Do not dispose it here, otherwise the parent (or any other
-    // widget reusing the same instance) will hit a "used after disposed" error.
     super.dispose();
   }
 
@@ -62,9 +59,6 @@ class _InvigilatorDashboardViewState extends State<InvigilatorDashboardView> {
       if (!mounted) return;
       final myStaffId = widget.viewModel.user.staffId;
       setState(() {
-        // Filter by staff only — matches LeadInvigilatorDashboardView and
-        // DashboardView. The previous version also filtered by examId, which
-        // hid assignments for other exams.
         _myAssignments = allZones
             .where((z) => z.collectorStaffId == myStaffId)
             .toList();

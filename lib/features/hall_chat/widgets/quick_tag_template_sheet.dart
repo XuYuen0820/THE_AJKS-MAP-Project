@@ -1,4 +1,3 @@
-// Path: lib/features/hall_chat/widgets/quick_tag_template_sheet.dart
 import 'package:flutter/material.dart';
 
 import '../models/hall_chat_models.dart';
@@ -32,8 +31,7 @@ class _QuickTagTemplateSheetState extends State<QuickTagTemplateSheet> {
   void initState() {
     super.initState();
     _controllers = {
-      for (final field in widget.tag.fields)
-        field.key: TextEditingController(),
+      for (final field in widget.tag.fields) field.key: TextEditingController(),
     };
   }
 

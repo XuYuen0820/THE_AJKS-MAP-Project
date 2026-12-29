@@ -78,6 +78,23 @@ class _AttendanceRecordViewState extends State<AttendanceRecordView> {
     );
   }
 
+  Future<void> _handleSwipeStatus(
+    AttendanceRecord record,
+    AttendanceStatus status,
+  ) async {
+    final err = await _viewModel.setAttendanceStatus(record, status);
+    if (!mounted) return;
+    if (err != null) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(err),
+          backgroundColor: AppColors.errorRed,
+          behavior: SnackBarBehavior.floating,
+        ),
+      );
+    }
+  }
+
   int _getGridStartSeat(AttendanceViewModel vm) {
     final bool isDk = vm.hallType.toUpperCase() == 'DK';
     if (!isDk && vm.filteredRecords.isNotEmpty) {
@@ -385,6 +402,7 @@ class _AttendanceRecordViewState extends State<AttendanceRecordView> {
                   canEdit: canEdit,
                   isAdmin: isAdmin,
                   onTapRecord: _showAttendanceSheet,
+                  onSwipeStatus: _handleSwipeStatus,
                 ),
             ],
           ),
@@ -475,6 +493,7 @@ class _AttendanceRecordViewState extends State<AttendanceRecordView> {
                                   canEdit: canEdit,
                                   isAdmin: isAdmin,
                                   onTapRecord: _showAttendanceSheet,
+                                  onSwipeStatus: _handleSwipeStatus,
                                 ),
                               ),
                       ),

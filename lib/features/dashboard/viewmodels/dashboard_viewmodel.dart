@@ -1,4 +1,3 @@
-// Path: lib/features/dashboard/viewmodels/dashboard_viewmodel.dart
 import 'package:flutter/foundation.dart';
 
 import '../../../core/models/staff_user.dart';
@@ -9,7 +8,6 @@ import '../../hall_chat/models/hall_chat_models.dart';
 import '../../hall_chat/services/hall_chat_service.dart';
 import '../../profile/services/profile_service.dart';
 
-// Ref: 08_mvvm.md > ViewModel & ChangeNotifier | https://docs.flutter.dev/learn/pathway/tutorial/listenable-builder.md
 class DashboardViewModel extends ChangeNotifier {
   static const String _ongoingExamId = 'exam003';
 
@@ -81,7 +79,6 @@ class DashboardViewModel extends ChangeNotifier {
     }
   }
 
-  // Ref: 08_mvvm.md > Discussion #2 & #6 (Manage loading/data/error state in ViewModel + notifyListeners)
   Future<void> loadExams() async {
     _loadingExams = true;
     _examsError = null;
@@ -130,7 +127,6 @@ class DashboardViewModel extends ChangeNotifier {
     }
   }
 
-  // Ref: 08_mvvm.md > Discussion #8 (Expose Stream from Service through ViewModel to View)
   Stream<int> streamMessageCount(String examId) {
     return _hallChatService.streamMessageCount(examId);
   }

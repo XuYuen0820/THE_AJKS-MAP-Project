@@ -1,4 +1,3 @@
-// Path: lib/features/collection_assignment/views/edit_assignment_view.dart
 import 'package:flutter/material.dart';
 
 import '../../../core/models/staff_user.dart';
@@ -316,37 +315,43 @@ class _EditAssignmentViewState extends State<EditAssignmentView> {
                                             child: Text(
                                               '${staff.name} (${staff.role})',
                                               overflow: TextOverflow.ellipsis,
+                                              maxLines: 1,
                                               style: const TextStyle(
                                                 fontSize: 13,
                                               ),
                                             ),
                                           ),
                                           const SizedBox(width: 8),
-                                          Container(
-                                            padding: const EdgeInsets.symmetric(
-                                              horizontal: 8,
-                                              vertical: 3,
-                                            ),
-                                            decoration: BoxDecoration(
-                                              color: isAssigned
-                                                  ? const Color(0xFFFEF3C7)
-                                                  : const Color(0xFFDCFCE7),
-                                              borderRadius:
-                                                  BorderRadius.circular(12),
-                                              border: Border.all(
+                                          Flexible(
+                                            child: Container(
+                                              padding:
+                                                  const EdgeInsets.symmetric(
+                                                    horizontal: 8,
+                                                    vertical: 3,
+                                                  ),
+                                              decoration: BoxDecoration(
                                                 color: isAssigned
-                                                    ? const Color(0xFFD97706)
-                                                    : const Color(0xFF16A34A),
+                                                    ? const Color(0xFFFEF3C7)
+                                                    : const Color(0xFFDCFCE7),
+                                                borderRadius:
+                                                    BorderRadius.circular(12),
+                                                border: Border.all(
+                                                  color: isAssigned
+                                                      ? const Color(0xFFD97706)
+                                                      : const Color(0xFF16A34A),
+                                                ),
                                               ),
-                                            ),
-                                            child: Text(
-                                              statusLabel,
-                                              style: TextStyle(
-                                                fontSize: 10,
-                                                fontWeight: FontWeight.bold,
-                                                color: isAssigned
-                                                    ? const Color(0xFF92400E)
-                                                    : const Color(0xFF166534),
+                                              child: Text(
+                                                statusLabel,
+                                                maxLines: 1,
+                                                overflow: TextOverflow.ellipsis,
+                                                style: TextStyle(
+                                                  fontSize: 10,
+                                                  fontWeight: FontWeight.bold,
+                                                  color: isAssigned
+                                                      ? const Color(0xFF92400E)
+                                                      : const Color(0xFF166534),
+                                                ),
                                               ),
                                             ),
                                           ),

@@ -1,4 +1,3 @@
-// Path: lib/features/collection_assignment/views/collection_assignment_view.dart
 import 'package:flutter/material.dart';
 
 import '../../../app/router.dart';

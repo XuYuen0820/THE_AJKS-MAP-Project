@@ -80,9 +80,6 @@ class _QrAttendanceViewState extends State<QrAttendanceView> {
     );
   }
 
-  // ---------------------------------------------------------------------------
-  // Top bar
-  // ---------------------------------------------------------------------------
   Widget _buildTopBar(
     BuildContext context,
     QrAttendanceViewModel vm, {
@@ -120,9 +117,6 @@ class _QrAttendanceViewState extends State<QrAttendanceView> {
     );
   }
 
-  // ---------------------------------------------------------------------------
-  // Scanning state
-  // ---------------------------------------------------------------------------
   Widget _buildScanningState(QrAttendanceViewModel vm) {
     return Column(
       children: [
@@ -149,10 +143,10 @@ class _QrAttendanceViewState extends State<QrAttendanceView> {
     );
   }
 
-  // ---------------------------------------------------------------------------
-  // Confirm state
-  // ---------------------------------------------------------------------------
-  Widget _buildConfirmState(QrAttendanceViewModel vm, AttendanceRecord student) {
+  Widget _buildConfirmState(
+    QrAttendanceViewModel vm,
+    AttendanceRecord student,
+  ) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -222,9 +216,6 @@ class _QrAttendanceViewState extends State<QrAttendanceView> {
     );
   }
 
-  // ---------------------------------------------------------------------------
-  // Success state
-  // ---------------------------------------------------------------------------
   Widget _buildSuccessState(
     BuildContext context,
     QrAttendanceViewModel vm,
@@ -305,9 +296,6 @@ class _QrAttendanceViewState extends State<QrAttendanceView> {
     );
   }
 
-  // ---------------------------------------------------------------------------
-  // Camera widget — centered + cover-fitted inside the frame
-  // ---------------------------------------------------------------------------
   Widget _buildLiveCamera(QrAttendanceViewModel vm) {
     if (vm.cameraError != null) {
       return Center(
@@ -377,9 +365,6 @@ class _QrAttendanceViewState extends State<QrAttendanceView> {
     );
   }
 
-  // ---------------------------------------------------------------------------
-  // Shared widgets
-  // ---------------------------------------------------------------------------
   Widget _primaryButton({
     required String label,
     required VoidCallback? onPressed,
@@ -430,13 +415,7 @@ class _QrAttendanceViewState extends State<QrAttendanceView> {
           ),
           child: ClipRRect(
             borderRadius: BorderRadius.circular(22),
-            child: Stack(
-              fit: StackFit.expand,
-              children: [
-                child,
-                ?overlay,
-              ],
-            ),
+            child: Stack(fit: StackFit.expand, children: [child, ?overlay]),
           ),
         ),
       ),

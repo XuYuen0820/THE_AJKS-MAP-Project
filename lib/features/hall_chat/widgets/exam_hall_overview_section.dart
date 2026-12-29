@@ -1,4 +1,3 @@
-// Path: lib/features/hall_chat/widgets/exam_hall_overview_section.dart
 import 'package:flutter/material.dart';
 
 import '../../../app/router.dart';
@@ -32,7 +31,9 @@ class ExamHallOverviewSection extends StatelessWidget {
     required this.messageCountStreamBuilder,
     required this.onExamTap,
     this.assignedRangeTextBuilder,
-    this.roleBadgeText, required bool showAllExams, required int refreshToken,
+    this.roleBadgeText,
+    required bool showAllExams,
+    required int refreshToken,
   });
 
   void _openHallChat(BuildContext context, ExamSessionInfo exam) {
@@ -51,11 +52,7 @@ class ExamHallOverviewSection extends StatelessWidget {
     Navigator.pushNamed(
       context,
       AppRouter.hallChat,
-      arguments: {
-        'user': currentUser,
-        'examId': exam.examId,
-        'exam': exam,
-      },
+      arguments: {'user': currentUser, 'examId': exam.examId, 'exam': exam},
     );
   }
 

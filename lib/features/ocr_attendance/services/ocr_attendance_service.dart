@@ -1,4 +1,3 @@
-// Path: lib/features/ocr_attendance/services/ocr_attendance_service.dart
 import 'package:camera/camera.dart';
 import 'package:google_mlkit_text_recognition/google_mlkit_text_recognition.dart';
 
@@ -56,15 +55,22 @@ class OcrAttendanceService {
 
   Future<({String text, String imagePath})> captureAndRecognize() async {
     if (!isCameraReady) throw Exception('Camera is not ready.');
-    if (_camera!.value.isTakingPicture) throw Exception('Capture already in progress.');
+    if (_camera!.value.isTakingPicture) {
+      throw Exception('Capture already in progress.');
+    }
 
     final photo = await _camera!.takePicture();
     _recognizer ??= TextRecognizer(script: TextRecognitionScript.latin);
-    final result = await _recognizer!.processImage(InputImage.fromFilePath(photo.path));
+    final result = await _recognizer!.processImage(
+      InputImage.fromFilePath(photo.path),
+    );
     return (text: result.text, imagePath: photo.path);
   }
 
-  static OcrScanResult matchRoster(String rawText, List<AttendanceRecord> roster) {
+  static OcrScanResult matchRoster(
+    String rawText,
+    List<AttendanceRecord> roster,
+  ) {
     final upper = rawText.toUpperCase();
     final matric = _matricRegex.firstMatch(upper)?.group(0);
 
@@ -93,9 +99,18 @@ class OcrAttendanceService {
     double bestScore = 0;
 
     for (final s in roster) {
-      final tokens = _normalize(s.name).split(' ').where((t) => t.length >= 2).toList();
+      final tokens = _normalize(s.name)
+          .split(' ')
+          .where((t) => t.length >= 2)
+          .toList();
       if (tokens.isEmpty) continue;
-      final hits = tokens.where((t) => ocrTokens.any((o) => o == t || (t.length >= 4 && _isOneEditAway(o, t)))).length;
+      final hits = tokens
+          .where(
+            (t) => ocrTokens.any(
+              (o) => o == t || (t.length >= 4 && _isOneEditAway(o, t)),
+            ),
+          )
+          .length;
       final score = hits / tokens.length;
       if (score > bestScore) {
         bestScore = score;
@@ -109,8 +124,11 @@ class OcrAttendanceService {
     );
   }
 
-  static String _normalize(String s) =>
-      s.toUpperCase().replaceAll(RegExp(r'[^A-Z0-9\s]'), ' ').replaceAll(RegExp(r'\s+'), ' ').trim();
+  static String _normalize(String s) => s
+      .toUpperCase()
+      .replaceAll(RegExp(r'[^A-Z0-9\s]'), ' ')
+      .replaceAll(RegExp(r'\s+'), ' ')
+      .trim();
 
   static bool _isOneEditAway(String a, String b) {
     if ((a.length - b.length).abs() > 1) return false;

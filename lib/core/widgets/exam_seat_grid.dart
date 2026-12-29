@@ -1,4 +1,3 @@
-// Path: lib/core/widgets/exam_seat_grid.dart
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
@@ -25,7 +24,7 @@ class ExamSeatGrid extends StatelessWidget {
   final int rows;
   final int columns;
   final int startSeat;
-  final String hallType; // 'DK', 'BT', or 'MPK'
+  final String hallType;
   final List<int> aisleAfterRows;
   final List<int> aisleAfterColumns;
   final Map<int, ExamSeatItemData> seatDataMap;
@@ -285,7 +284,6 @@ class ExamSeatGrid extends StatelessWidget {
       return _buildDkHallLayout();
     }
 
-    // Use Firestore aisleAfterColumns when present, otherwise fall back cleanly
     final List<int> effectiveColAisles = aisleAfterColumns.isNotEmpty
         ? aisleAfterColumns
         : (normalizedHall == 'MPK' ? const [1, 5] : const [1, 4]);

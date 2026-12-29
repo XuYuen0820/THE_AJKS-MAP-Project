@@ -1,18 +1,14 @@
-// Path: lib/features/attendance_record/viewmodels/attendance_viewmodel.dart
 import 'dart:async';
 
 import 'package:flutter/material.dart';
 
 import '../models/attendance_model.dart';
-import '../services/attendance_service.dart';
+import '../services/firebase_attendance_service.dart';
 
 enum AttendanceLayoutMode { seatLayout, listLayout }
 
-// Ref: 08_mvvm.md > ViewModel & ChangeNotifier | https://docs.flutter.dev/learn/pathway/tutorial/listenable-builder.md
 class AttendanceViewModel extends ChangeNotifier {
-  final AttendanceService _service;
-
-  AttendanceViewModel(this._service);
+  final FirebaseAttendanceService _service = FirebaseAttendanceService();
 
   String sessionId = '';
   String sectionId = '';
@@ -200,21 +196,14 @@ class AttendanceViewModel extends ChangeNotifier {
     return list;
   }
 
-  Future<String?> toggleAttendance(AttendanceRecord record) {
-    final newStatus = record.isPresent
-        ? AttendanceStatus.absent
-        : AttendanceStatus.present;
-    return setAttendanceStatus(record, newStatus);
-  }
-
-  Future<String?> setAttendanceStatus(
-    AttendanceRecord record,
-    AttendanceStatus newStatus,
-  ) async {
+  Future<String?> toggleAttendance(AttendanceRecord record) async {
     if (!isOngoingExam) {
       return 'Attendance can only be updated for ongoing exams (DK).';
     }
-    if (record.status == newStatus) return null;
+
+    final newStatus = record.isPresent
+        ? AttendanceStatus.absent
+        : AttendanceStatus.present;
 
     final index = allRecords.indexWhere((r) => r.id == record.id);
     if (index != -1) {
@@ -231,7 +220,7 @@ class AttendanceViewModel extends ChangeNotifier {
       );
       return null;
     } catch (e) {
-      debugPrint('Update Attendance Error: $e');
+      debugPrint('Toggle Error: $e');
       if (index != -1) {
         allRecords[index] = record;
         notifyListeners();

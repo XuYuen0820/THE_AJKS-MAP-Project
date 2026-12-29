@@ -29,7 +29,14 @@ import '../features/profile/viewmodels/profile_viewmodel.dart';
 final GetIt dependency = GetIt.instance;
 
 void init() {
+  // Guard against double-initialization (hot restart / tests).
+  if (dependency.isRegistered<AuthService>()) {
+    return;
+  }
+
+  // ---------------------------------------------------------------------------
   // Services (registered by abstract interface per 08_mvvm.md)
+  // ---------------------------------------------------------------------------
   dependency.registerLazySingleton<AuthService>(() => FirebaseAuthService());
   dependency.registerLazySingleton<ProfileService>(
     () => FirebaseProfileService(),
@@ -43,33 +50,61 @@ void init() {
   dependency.registerLazySingleton<HallChatService>(
     () => FirebaseHallChatService(),
   );
-  dependency.registerLazySingleton<AttendanceService>(
+
+  dependency.registerLazySingleton<FirebaseAttendanceService>(
     () => FirebaseAttendanceService(),
   );
-  dependency.registerFactory(() => OcrAttendanceService());
+  dependency.registerLazySingleton<AttendanceService>(
+    () => dependency<FirebaseAttendanceService>(),
+  );
 
+  dependency.registerLazySingleton<OcrAttendanceService>(
+    () => OcrAttendanceService(),
+  );
+
+  // ---------------------------------------------------------------------------
   // ViewModels
-  dependency.registerLazySingleton(() => AuthViewModel(dependency()));
-  dependency.registerFactory(() => LoginViewModel(dependency()));
-  dependency.registerFactory(() => ForgotPasswordViewModel(dependency()));
-  dependency.registerFactory(
+  // ---------------------------------------------------------------------------
+  dependency.registerLazySingleton<AuthViewModel>(
+    () => AuthViewModel(dependency<AuthService>()),
+  );
+  dependency.registerFactory<LoginViewModel>(
+    () => LoginViewModel(dependency<AuthService>()),
+  );
+  dependency.registerFactory<ForgotPasswordViewModel>(
+    () => ForgotPasswordViewModel(dependency<AuthService>()),
+  );
+  dependency.registerFactory<DashboardViewModel>(
     () => DashboardViewModel(
-      dependency(),
-      dependency(),
-      dependency(),
+      dependency<AuthService>(),
+      dependency<ProfileService>(),
+      dependency<CollectionAssignmentService>(),
       dependency(),
     ),
   );
-  dependency.registerFactory(() => ProfileViewModel(dependency(), dependency()));
-  dependency.registerFactory(
-    () => CollectionAssignmentViewModel(dependency()),
+  dependency.registerFactory<ProfileViewModel>(
+    () => ProfileViewModel(
+      dependency<ProfileService>(),
+      dependency<AuthService>(),
+    ),
   );
-  dependency.registerFactory(
-    () => AnswerScriptCollectionViewModel(dependency()),
+  dependency.registerFactory<CollectionAssignmentViewModel>(
+    () => CollectionAssignmentViewModel(
+      dependency<CollectionAssignmentService>(),
+    ),
   );
-  dependency.registerFactory(() => HallChatViewModel(dependency()));
-  dependency.registerFactory(() => AttendanceViewModel(dependency()));
-  dependency.registerFactory(
-    () => OcrAttendanceViewModel(dependency(), dependency()),
+  dependency.registerFactory<AnswerScriptCollectionViewModel>(
+    () => AnswerScriptCollectionViewModel(
+      dependency<AnswerScriptCollectionService>(),
+    ),
+  );
+  dependency.registerFactory<HallChatViewModel>(
+    () => HallChatViewModel(dependency<HallChatService>()),
+  );
+  dependency.registerFactory<OcrAttendanceViewModel>(
+    () => OcrAttendanceViewModel(
+    dependency (),
+    dependency(),
+    )
   );
 }

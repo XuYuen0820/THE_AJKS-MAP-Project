@@ -227,16 +227,16 @@ class AnswerScriptCollectionViewModel extends ChangeNotifier {
     notifyListeners();
 
     try {
-      examInfo = await _service.fetchExamInfo(examId);
+      examInfo = (await _service.fetchExamInfo(examId)) as ExamSessionInfo?;
       if (!isAdmin) {
-        myAssignments = await _service.fetchMyAssignments(
+        myAssignments = (await _service.fetchMyAssignments(
           examId: examId,
           staffId: currentUser.staffId,
-        );
+        )).cast<CollectionAreaAssignment>();
       } else {
         myAssignments = [];
       }
-      _allStudents = await _service.fetchExamStudents(examId);
+      _allStudents = (await _service.fetchExamStudents(examId)).cast<SeatStudent>();
 
       if (isDKHall) {
         if (!canViewAllSections) {

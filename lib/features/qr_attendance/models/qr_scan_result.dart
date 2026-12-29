@@ -1,4 +1,3 @@
-// Path: lib/features/qr_attendance/models/qr_scan_result.dart
 import 'package:cloud_firestore/cloud_firestore.dart';
 import '../../attendance_record/models/attendance_model.dart';
 

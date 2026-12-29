@@ -1,4 +1,3 @@
-// Path: lib/features/qr_attendance/widgets/qr_scanner_web.dart
 import 'package:flutter/material.dart';
 import 'package:flutter_webrtc_zxing/flutter_webrtc_zxing.dart';
 

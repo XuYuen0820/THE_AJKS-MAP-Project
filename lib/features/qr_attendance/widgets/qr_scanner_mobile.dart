@@ -1,4 +1,3 @@
-// Path: lib/features/qr_attendance/widgets/qr_scanner_mobile.dart
 import 'package:flutter/material.dart';
 import 'package:mobile_scanner/mobile_scanner.dart';
 

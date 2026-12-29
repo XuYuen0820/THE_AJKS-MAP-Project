@@ -1,24 +1,11 @@
+import 'dart:typed_data';
 import 'package:flutter/material.dart';
-
 import 'qr_scanner_widget.dart';
 
 QrScannerWidget createQrScanner({
   Key? key,
-  required void Function(String rawValue) onScan,
+  required void Function(String rawValue, Uint8List? snapshotBytes) onScan,
   VoidCallback? onError,
 }) {
-  return _StubQrScanner(key: key, onScan: onScan, onError: onError);
-}
-
-class _StubQrScanner extends QrScannerWidget {
-  const _StubQrScanner({
-    super.key,
-    required super.onScan,
-    super.onError,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    return const Center(child: Text('Scanner not supported'));
-  }
+  throw UnsupportedError('Cannot create QR scanner on this platform.');
 }

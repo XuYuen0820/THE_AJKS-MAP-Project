@@ -8,7 +8,7 @@ environment:
   sdk: ^3.13.3
 
 dependencies:
-  mobile_scanner: ^5.2.3
+  mobile_scanner: ^7.5.1
   flutter_webrtc_zxing: ^0.2.1
   flutter:
     sdk: flutter

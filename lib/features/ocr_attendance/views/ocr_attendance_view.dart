@@ -124,7 +124,7 @@ class _OcrAttendanceViewState extends State<OcrAttendanceView> {
               size: 16,
             ),
             label: Text(
-              vm.isQrMode ? 'OCR Mode' : 'QR Mode',
+              vm.isQrMode ? 'QR Mode' : 'OCR Mode',
               style: const TextStyle(fontSize: 12),
             ),
           ),

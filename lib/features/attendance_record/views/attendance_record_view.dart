@@ -63,7 +63,7 @@ class _AttendanceRecordViewState extends State<AttendanceRecordView> {
 
   void _showAttendanceSheet(AttendanceRecord record) {
     final roleStr = widget.user.role.toLowerCase();
-    // Only non-admins on ongoing DK exams can edit attendance
+    // Only non-admins on ongoing exams can edit attendance
     final canEdit = !roleStr.contains('admin') && _viewModel.isOngoingExam;
 
     showModalBottomSheet(
@@ -166,7 +166,7 @@ class _AttendanceRecordViewState extends State<AttendanceRecordView> {
     );
   }
 
-Widget _buildCourseCard(
+  Widget _buildCourseCard(
     AttendanceViewModel vm,
     bool isAdmin, {
     bool showLayoutToggle = true,
@@ -344,7 +344,6 @@ Widget _buildCourseCard(
     final int gridStartSeat = _getGridStartSeat(vm);
     final bool isSeatMode = vm.layoutMode == AttendanceLayoutMode.seatLayout;
 
-    // Shared top header & controls
     final headerControls = Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -367,7 +366,7 @@ Widget _buildCourseCard(
       ],
     );
 
-    // 1. SEAT MODE: Static page + pinch-to-zoom / pan
+    // 1. SEAT MODE: Static page (ExamSeatGrid handles pinch, drag, reset & fullscreen)
     if (isSeatMode) {
       return Padding(
         padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 12),
@@ -381,6 +380,7 @@ Widget _buildCourseCard(
                 Expanded(
                   child: Container(
                     width: double.infinity,
+                    padding: const EdgeInsets.all(14),
                     decoration: BoxDecoration(
                       color: Colors.white,
                       borderRadius: BorderRadius.circular(16),
@@ -393,28 +393,16 @@ Widget _buildCourseCard(
                               style: TextStyle(color: AppColors.textMuted),
                             ),
                           )
-                        : ClipRRect(
-                            borderRadius: BorderRadius.circular(16),
-                            child: InteractiveViewer(
-                              minScale: 0.5,
-                              maxScale: 4.0,
-                              boundaryMargin: const EdgeInsets.all(60),
-                              constrained: false,
-                              child: Padding(
-                                padding: const EdgeInsets.all(14),
-                                child: AttendanceSeatLayout(
-                                  records: vm.filteredRecords,
-                                  rows: vm.examRows,
-                                  columns: vm.examColumns,
-                                  startSeat: gridStartSeat,
-                                  hallType: vm.hallType,
-                                  aisleAfterRows: vm.aisleAfterRows,
-                                  aisleAfterColumns: vm.aisleAfterColumns,
-                                  canEdit: canEdit,
-                                  onTapRecord: _showAttendanceSheet,
-                                ),
-                              ),
-                            ),
+                        : AttendanceSeatLayout(
+                            records: vm.filteredRecords,
+                            rows: vm.examRows,
+                            columns: vm.examColumns,
+                            startSeat: gridStartSeat,
+                            hallType: vm.hallType,
+                            aisleAfterRows: vm.aisleAfterRows,
+                            aisleAfterColumns: vm.aisleAfterColumns,
+                            canEdit: canEdit,
+                            onTapRecord: _showAttendanceSheet,
                           ),
                   ),
                 ),

@@ -106,7 +106,7 @@ class _DashboardViewState extends State<DashboardView> {
       AppRouter.ocrAttendance,
       arguments: {
         'user': widget.viewModel.user,
-        'sessionId': 'exam001',
+        'sessionId': _ongoingExamId,
         'sectionId': '5',
         'courseCode': 'SECJ 3553',
       },

@@ -221,7 +221,7 @@ class _LeadInvigilatorDashboardViewState
                                     AppRouter.qrAttendance,
                                     arguments: {
                                       'user': widget.user,
-                                      'sessionId': 'exam001',
+                                      'sessionId': _ongoingExamId,
                                       'sectionId': '5',
                                       'courseCode': 'SECJ 3553',
                                     },

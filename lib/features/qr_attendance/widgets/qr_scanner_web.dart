@@ -1,3 +1,5 @@
+import 'dart:typed_data';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_webrtc_zxing/flutter_webrtc_zxing.dart';
 
@@ -5,7 +7,7 @@ import 'qr_scanner_widget.dart';
 
 QrScannerWidget createQrScanner({
   Key? key,
-  required void Function(String rawValue) onScan,
+  required void Function(String rawValue, Uint8List? image) onScan,
   VoidCallback? onError,
 }) {
   return _WebQrScanner(key: key, onScan: onScan, onError: onError);
@@ -21,10 +23,10 @@ class _WebQrScanner extends QrScannerWidget {
   @override
   Widget build(BuildContext context) {
     return ReaderWidget(
-      onScan: (Code result) {
-        final raw = result.text?.trim() ?? '';
-        if (raw.isNotEmpty) {
-          onScan(raw);
+    onScan: (Code code) {
+      final raw = code.text?.trim() ?? '';
+      if (raw.isNotEmpty) {
+        onScan(raw, null);
         }
       },
       useFrontCamera: true,

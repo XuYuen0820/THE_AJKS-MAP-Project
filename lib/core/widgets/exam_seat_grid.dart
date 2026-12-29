@@ -20,7 +20,7 @@ class ExamSeatItemData {
   });
 }
 
-class ExamSeatGrid extends StatelessWidget {
+class ExamSeatGrid extends StatefulWidget {
   final int rows;
   final int columns;
   final int startSeat;
@@ -31,6 +31,7 @@ class ExamSeatGrid extends StatelessWidget {
   final Set<int>? visibleSeats;
   final ValueChanged<int> onSeatTap;
   final ValueChanged<int>? onSeatLongPress;
+  final bool isFullScreen;
 
   const ExamSeatGrid({
     super.key,
@@ -44,10 +45,188 @@ class ExamSeatGrid extends StatelessWidget {
     this.visibleSeats,
     required this.onSeatTap,
     this.onSeatLongPress,
+    this.isFullScreen = false,
   });
 
+  @override
+  State<ExamSeatGrid> createState() => _ExamSeatGridState();
+}
+
+class _ExamSeatGridState extends State<ExamSeatGrid> {
+  final TransformationController _transformationController =
+      TransformationController();
+  bool _isTransformed = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _transformationController.addListener(_onTransformChanged);
+  }
+
+  @override
+  void dispose() {
+    _transformationController.removeListener(_onTransformChanged);
+    _transformationController.dispose();
+    super.dispose();
+  }
+
+  void _onTransformChanged() {
+    final bool moved = !_transformationController.value.isIdentity();
+    if (moved != _isTransformed) {
+      setState(() {
+        _isTransformed = moved;
+      });
+    }
+  }
+
+  void _resetZoom() {
+    _transformationController.value = Matrix4.identity();
+  }
+
+  void _openFullScreen() {
+    Navigator.of(context).push(
+      MaterialPageRoute(
+        fullscreenDialog: true,
+        builder: (context) => Scaffold(
+          backgroundColor: const Color(0xFFF9FAFB),
+          appBar: AppBar(
+            backgroundColor: const Color(0xFF1E1B4B),
+            foregroundColor: Colors.white,
+            leading: IconButton(
+              icon: const Icon(Icons.arrow_back_rounded),
+              tooltip: 'Exit Full Screen',
+              onPressed: () => Navigator.of(context).pop(),
+            ),
+            title: Text(
+              '${widget.hallType.toUpperCase()} Seat Map',
+              style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+            ),
+          ),
+          body: SafeArea(
+            child: Padding(
+              padding: const EdgeInsets.all(8),
+              child: ExamSeatGrid(
+                rows: widget.rows,
+                columns: widget.columns,
+                startSeat: widget.startSeat,
+                hallType: widget.hallType,
+                aisleAfterRows: widget.aisleAfterRows,
+                aisleAfterColumns: widget.aisleAfterColumns,
+                seatDataMap: widget.seatDataMap,
+                visibleSeats: widget.visibleSeats,
+                onSeatTap: widget.onSeatTap,
+                onSeatLongPress: widget.onSeatLongPress,
+                isFullScreen: true,
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
   int _seatNumberAt(int rowFromTop, int colFromLeft) {
-    return startSeat + (colFromLeft * rows) + rowFromTop;
+    return widget.startSeat + (colFromLeft * widget.rows) + rowFromTop;
+  }
+
+  Widget _buildControlsOverlay() {
+    return Positioned(
+      right: 8,
+      bottom: 8,
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          if (_isTransformed) ...[
+            Material(
+              color: const Color(0xFF4F46E5),
+              borderRadius: BorderRadius.circular(12),
+              child: InkWell(
+                onTap: _resetZoom,
+                borderRadius: BorderRadius.circular(12),
+                child: const Padding(
+                  padding: EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Icon(
+                        Icons.refresh_rounded,
+                        size: 12,
+                        color: Colors.white,
+                      ),
+                      SizedBox(width: 4),
+                      Text(
+                        'Reset',
+                        style: TextStyle(
+                          fontSize: 10,
+                          color: Colors.white,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+            const SizedBox(width: 6),
+          ],
+          if (!widget.isFullScreen) ...[
+            Material(
+              color: Colors.black.withValues(alpha: 0.65),
+              borderRadius: BorderRadius.circular(12),
+              child: InkWell(
+                onTap: _openFullScreen,
+                borderRadius: BorderRadius.circular(12),
+                child: const Padding(
+                  padding: EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Icon(
+                        Icons.fullscreen_rounded,
+                        size: 13,
+                        color: Colors.white,
+                      ),
+                      SizedBox(width: 3),
+                      Text(
+                        'Full Screen',
+                        style: TextStyle(
+                          fontSize: 10,
+                          color: Colors.white,
+                          fontWeight: FontWeight.w500,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+            const SizedBox(width: 6),
+          ],
+          Container(
+            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+            decoration: BoxDecoration(
+              color: Colors.black.withValues(alpha: 0.55),
+              borderRadius: BorderRadius.circular(12),
+            ),
+            child: const Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Icon(Icons.pinch_rounded, size: 12, color: Colors.white),
+                SizedBox(width: 4),
+                Text(
+                  'Pinch / Drag',
+                  style: TextStyle(
+                    fontSize: 10,
+                    color: Colors.white,
+                    fontWeight: FontWeight.w500,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
   }
 
   Widget _buildStageHeader(double width) {
@@ -80,12 +259,12 @@ class ExamSeatGrid extends StatelessWidget {
     }
 
     final bool isHidden =
-        visibleSeats != null && !visibleSeats!.contains(seatNum);
+        widget.visibleSeats != null && !widget.visibleSeats!.contains(seatNum);
     if (isHidden) {
       return const SizedBox(width: 40, height: 28);
     }
 
-    final data = seatDataMap[seatNum];
+    final data = widget.seatDataMap[seatNum];
     final fillColor = data?.fillColor ?? const Color(0xFFE5E7EB);
     final borderColor = data?.borderColor ?? const Color(0xFF111827);
     final textColor = data?.textColor ?? const Color(0xFF111827);
@@ -95,10 +274,10 @@ class ExamSeatGrid extends StatelessWidget {
       color: fillColor,
       borderRadius: BorderRadius.circular(5),
       child: InkWell(
-        onTap: data?.isDisabled == true ? null : () => onSeatTap(seatNum),
-        onLongPress: onSeatLongPress == null
+        onTap: data?.isDisabled == true ? null : () => widget.onSeatTap(seatNum),
+        onLongPress: widget.onSeatLongPress == null
             ? null
-            : () => onSeatLongPress!(seatNum),
+            : () => widget.onSeatLongPress!(seatNum),
         borderRadius: BorderRadius.circular(5),
         child: Container(
           width: 40,
@@ -158,16 +337,16 @@ class ExamSeatGrid extends StatelessWidget {
   }
 
   Widget _buildDkHallLayout() {
-    final int dkRows = math.max(1, rows);
-    final int dkCols = math.max(1, columns);
+    final int dkRows = math.max(1, widget.rows);
+    final int dkCols = math.max(1, widget.columns);
     final int totalSeats = dkRows * dkCols;
-    final int maxSeatNum = startSeat + totalSeats - 1;
+    final int maxSeatNum = widget.startSeat + totalSeats - 1;
 
     final int leftCols = (dkCols * 0.3).floor();
     final int rightCols = (dkCols * 0.3).floor();
     final int centerCols = dkCols - leftCols - rightCols;
 
-    final int leftStart = startSeat;
+    final int leftStart = widget.startSeat;
     final int centerStart = leftStart + (leftCols * dkRows);
     final int rightStart = centerStart + (centerCols * dkRows);
 
@@ -212,7 +391,7 @@ class ExamSeatGrid extends StatelessWidget {
 
     return SizedBox(
       width: double.infinity,
-      height: 460,
+      height: widget.isFullScreen ? double.infinity : 460,
       child: ClipRRect(
         borderRadius: BorderRadius.circular(12),
         child: Container(
@@ -220,6 +399,7 @@ class ExamSeatGrid extends StatelessWidget {
           child: Stack(
             children: [
               InteractiveViewer(
+                transformationController: _transformationController,
                 minScale: 1.0,
                 maxScale: 4.0,
                 boundaryMargin: const EdgeInsets.all(24),
@@ -240,35 +420,7 @@ class ExamSeatGrid extends StatelessWidget {
                   ),
                 ),
               ),
-              Positioned(
-                right: 8,
-                bottom: 8,
-                child: Container(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 8,
-                    vertical: 4,
-                  ),
-                  decoration: BoxDecoration(
-                    color: Colors.black.withValues(alpha: 0.55),
-                    borderRadius: BorderRadius.circular(12),
-                  ),
-                  child: const Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Icon(Icons.pinch_rounded, size: 12, color: Colors.white),
-                      SizedBox(width: 4),
-                      Text(
-                        'Pinch / Drag',
-                        style: TextStyle(
-                          fontSize: 10,
-                          color: Colors.white,
-                          fontWeight: FontWeight.w500,
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-              ),
+              _buildControlsOverlay(),
             ],
           ),
         ),
@@ -278,17 +430,17 @@ class ExamSeatGrid extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final String normalizedHall = hallType.toUpperCase();
-    final bool isDk = normalizedHall == 'DK' || columns >= 10;
+    final String normalizedHall = widget.hallType.toUpperCase();
+    final bool isDk = normalizedHall == 'DK' || widget.columns >= 10;
     if (isDk) {
       return _buildDkHallLayout();
     }
 
-    final List<int> effectiveColAisles = aisleAfterColumns.isNotEmpty
-        ? aisleAfterColumns
+    final List<int> effectiveColAisles = widget.aisleAfterColumns.isNotEmpty
+        ? widget.aisleAfterColumns
         : (normalizedHall == 'MPK' ? const [1, 5] : const [1, 4]);
 
-    final totalSeats = rows * columns;
+    final totalSeats = widget.rows * widget.columns;
 
     const double cellHeight = 28;
     const double spacing = 5;
@@ -296,11 +448,11 @@ class ExamSeatGrid extends StatelessWidget {
     const double rowAisleExtra = 10;
 
     final int colAisleCount = effectiveColAisles
-        .where((c) => c >= 0 && c < columns - 1)
+        .where((c) => c >= 0 && c < widget.columns - 1)
         .length;
 
     final double totalHorizontalGaps =
-        ((columns - 1) * spacing) +
+        ((widget.columns - 1) * spacing) +
         (colAisleCount * (columnAisleWidth - spacing));
 
     return LayoutBuilder(
@@ -309,10 +461,12 @@ class ExamSeatGrid extends StatelessWidget {
             ? constraints.maxWidth
             : 360.0;
 
-        final double cellWidth = ((maxWidth - totalHorizontalGaps) / columns)
-            .clamp(32.0, 54.0);
+        final double cellWidth =
+            ((maxWidth - totalHorizontalGaps) / widget.columns)
+                .clamp(32.0, 54.0);
 
-        final double gridWidth = (columns * cellWidth) + totalHorizontalGaps;
+        final double gridWidth =
+            (widget.columns * cellWidth) + totalHorizontalGaps;
 
         final Widget gridContent = SizedBox(
           width: gridWidth,
@@ -320,31 +474,32 @@ class ExamSeatGrid extends StatelessWidget {
             mainAxisSize: MainAxisSize.min,
             children: [
               _buildStageHeader((gridWidth * 0.65).clamp(160.0, 260.0)),
-              ...List.generate(rows, (rowIndex) {
+              ...List.generate(widget.rows, (rowIndex) {
                 final hasRowAisle =
-                    aisleAfterRows.contains(rowIndex) && rowIndex < rows - 1;
-                final double bottomPad = rowIndex == rows - 1
+                    widget.aisleAfterRows.contains(rowIndex) &&
+                    rowIndex < widget.rows - 1;
+                final double bottomPad = rowIndex == widget.rows - 1
                     ? 0
                     : (hasRowAisle ? spacing + rowAisleExtra : spacing);
 
                 return Padding(
                   padding: EdgeInsets.only(bottom: bottomPad),
                   child: Row(
-                    children: List.generate(columns, (colIndex) {
+                    children: List.generate(widget.columns, (colIndex) {
                       final seatNum = _seatNumberAt(rowIndex, colIndex);
                       final hasColAisle =
                           effectiveColAisles.contains(colIndex) &&
-                          colIndex < columns - 1;
-                      final double rightPad = colIndex == columns - 1
+                          colIndex < widget.columns - 1;
+                      final double rightPad = colIndex == widget.columns - 1
                           ? 0
                           : (hasColAisle ? columnAisleWidth : spacing);
 
                       final bool isHidden =
-                          visibleSeats != null &&
-                          !visibleSeats!.contains(seatNum);
+                          widget.visibleSeats != null &&
+                          !widget.visibleSeats!.contains(seatNum);
 
-                      if (seatNum < startSeat ||
-                          seatNum >= startSeat + totalSeats ||
+                      if (seatNum < widget.startSeat ||
+                          seatNum >= widget.startSeat + totalSeats ||
                           isHidden) {
                         return Padding(
                           padding: EdgeInsets.only(right: rightPad),
@@ -352,7 +507,7 @@ class ExamSeatGrid extends StatelessWidget {
                         );
                       }
 
-                      final data = seatDataMap[seatNum];
+                      final data = widget.seatDataMap[seatNum];
                       final fillColor =
                           data?.fillColor ?? const Color(0xFFE5E7EB);
                       final borderColor =
@@ -369,10 +524,10 @@ class ExamSeatGrid extends StatelessWidget {
                           child: InkWell(
                             onTap: data?.isDisabled == true
                                 ? null
-                                : () => onSeatTap(seatNum),
-                            onLongPress: onSeatLongPress == null
+                                : () => widget.onSeatTap(seatNum),
+                            onLongPress: widget.onSeatLongPress == null
                                 ? null
-                                : () => onSeatLongPress!(seatNum),
+                                : () => widget.onSeatLongPress!(seatNum),
                             borderRadius: BorderRadius.circular(5),
                             child: Container(
                               width: cellWidth,
@@ -405,8 +560,22 @@ class ExamSeatGrid extends StatelessWidget {
           ),
         );
 
-        return Center(
-          child: FittedBox(fit: BoxFit.scaleDown, child: gridContent),
+        return ClipRRect(
+          borderRadius: BorderRadius.circular(12),
+          child: Stack(
+            children: [
+              InteractiveViewer(
+                transformationController: _transformationController,
+                minScale: 1.0,
+                maxScale: 4.0,
+                boundaryMargin: const EdgeInsets.all(24),
+                child: Center(
+                  child: FittedBox(fit: BoxFit.scaleDown, child: gridContent),
+                ),
+              ),
+              _buildControlsOverlay(),
+            ],
+          ),
         );
       },
     );

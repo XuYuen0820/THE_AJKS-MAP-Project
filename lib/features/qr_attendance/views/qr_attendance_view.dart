@@ -111,7 +111,7 @@ class _QrAttendanceViewState extends State<QrAttendanceView> {
               ),
             ),
             icon: const Icon(Icons.badge_outlined, size: 16),
-            label: const Text('OCR Mode', style: TextStyle(fontSize: 12)),
+            label: const Text('QR Mode', style: TextStyle(fontSize: 12)),
           ),
       ],
     );
@@ -216,6 +216,8 @@ class _QrAttendanceViewState extends State<QrAttendanceView> {
     );
   }
 
+  
+
   Widget _buildSuccessState(
     BuildContext context,
     QrAttendanceViewModel vm,
@@ -297,73 +299,74 @@ class _QrAttendanceViewState extends State<QrAttendanceView> {
   }
 
   Widget _buildLiveCamera(QrAttendanceViewModel vm) {
-    if (vm.cameraError != null) {
-      return Center(
-        child: Padding(
-          padding: const EdgeInsets.all(20),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Text(
-                vm.cameraError!,
-                textAlign: TextAlign.center,
-                style: const TextStyle(color: Colors.white70),
-              ),
-              const SizedBox(height: 12),
-              ElevatedButton(
-                onPressed: vm.retryCamera,
-                child: const Text('Retry Camera'),
-              ),
-            ],
-          ),
-        ),
-      );
-    }
-
-    if (!vm.isCameraReady) {
-      return const Center(child: CircularProgressIndicator(color: _mint));
-    }
-
+  if (vm.cameraError != null) {
     return Center(
-      child: SizedBox.expand(
-        child: FittedBox(
-          fit: BoxFit.cover,
-          clipBehavior: Clip.hardEdge,
-          child: SizedBox(
-            width: 360,
-            height: 480,
-            child: QrScannerWidget.create(
-              onScan: (raw) {
-                if (!mounted) return;
-                final vm = widget.viewModel;
-                if (vm.isProcessing ||
-                    vm.scanResult != null ||
-                    vm.verifiedStudent != null) {
-                  return;
-                }
-
-                final trimmed = raw.trim();
-                if (trimmed.isEmpty) return;
-
-                final now = DateTime.now();
-                if (_lastRaw == trimmed &&
-                    _lastTime != null &&
-                    now.difference(_lastTime!) < const Duration(seconds: 2)) {
-                  return;
-                }
-                _lastRaw = trimmed;
-                _lastTime = now;
-
-                vm.onQrScanned(trimmed);
-              },
-              onError: () =>
-                  widget.viewModel.setCameraError('Camera unavailable'),
+      child: Padding(
+        padding: const EdgeInsets.all(20),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Text(
+              vm.cameraError!,
+              textAlign: TextAlign.center,
+              style: const TextStyle(color: Colors.white70),
             ),
-          ),
+            const SizedBox(height: 12),
+            ElevatedButton(
+              onPressed: vm.retryCamera,
+              child: const Text('Retry Camera'),
+            ),
+          ],
         ),
       ),
     );
   }
+
+  if (!vm.isCameraReady) {
+    return const Center(child: CircularProgressIndicator(color: _mint));
+  }
+
+  return Center(
+    child: SizedBox.expand(
+      child: FittedBox(
+        fit: BoxFit.cover,
+        clipBehavior: Clip.hardEdge,
+        child: SizedBox(
+          width: 360,
+          height: 480,
+          child: QrScannerWidget.create(
+            key: ValueKey(vm.scanResult == null && vm.verifiedStudent == null),
+            onScan: (raw, snapshotBytes) {
+              if (!mounted) return;
+              final vm = widget.viewModel;
+              if (vm.isProcessing ||
+                  vm.scanResult != null ||
+                  vm.verifiedStudent != null) {
+                return;
+              }
+
+              final trimmed = raw.trim();
+              if (trimmed.isEmpty) return;
+
+              final now = DateTime.now();
+              if (_lastRaw == trimmed &&
+                  _lastTime != null &&
+                  now.difference(_lastTime!) < const Duration(seconds: 2)) {
+                return;
+              }
+              _lastRaw = trimmed;
+              _lastTime = now;
+
+              vm.onQrScanned(trimmed);
+            },
+            onError: () =>
+                widget.viewModel.setCameraError('Camera unavailable'),
+          ),
+        ),
+      ),
+    ),
+  );
+}
 
   Widget _primaryButton({
     required String label,

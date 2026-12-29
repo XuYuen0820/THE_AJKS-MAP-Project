@@ -166,7 +166,11 @@ class _AttendanceRecordViewState extends State<AttendanceRecordView> {
     );
   }
 
-  Widget _buildCourseCard(AttendanceViewModel vm, bool isAdmin) {
+Widget _buildCourseCard(
+    AttendanceViewModel vm,
+    bool isAdmin, {
+    bool showLayoutToggle = true,
+  }) {
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
@@ -202,28 +206,29 @@ class _AttendanceRecordViewState extends State<AttendanceRecordView> {
               ],
             ),
           ),
-          Container(
-            decoration: BoxDecoration(
-              color: const Color(0xFFF3F4F6),
-              borderRadius: BorderRadius.circular(8),
+          if (showLayoutToggle)
+            Container(
+              decoration: BoxDecoration(
+                color: const Color(0xFFF3F4F6),
+                borderRadius: BorderRadius.circular(8),
+              ),
+              child: Row(
+                children: [
+                  _LayoutTab(
+                    label: 'Seat',
+                    isActive: vm.layoutMode == AttendanceLayoutMode.seatLayout,
+                    onTap: () =>
+                        vm.setLayoutMode(AttendanceLayoutMode.seatLayout),
+                  ),
+                  _LayoutTab(
+                    label: 'List',
+                    isActive: vm.layoutMode == AttendanceLayoutMode.listLayout,
+                    onTap: () =>
+                        vm.setLayoutMode(AttendanceLayoutMode.listLayout),
+                  ),
+                ],
+              ),
             ),
-            child: Row(
-              children: [
-                _LayoutTab(
-                  label: 'Seat',
-                  isActive: vm.layoutMode == AttendanceLayoutMode.seatLayout,
-                  onTap: () =>
-                      vm.setLayoutMode(AttendanceLayoutMode.seatLayout),
-                ),
-                _LayoutTab(
-                  label: 'List',
-                  isActive: vm.layoutMode == AttendanceLayoutMode.listLayout,
-                  onTap: () =>
-                      vm.setLayoutMode(AttendanceLayoutMode.listLayout),
-                ),
-              ],
-            ),
-          ),
         ],
       ),
     );
@@ -337,7 +342,90 @@ class _AttendanceRecordViewState extends State<AttendanceRecordView> {
   ) {
     final bool isDk = vm.hallType.toUpperCase() == 'DK';
     final int gridStartSeat = _getGridStartSeat(vm);
+    final bool isSeatMode = vm.layoutMode == AttendanceLayoutMode.seatLayout;
 
+    // Shared top header & controls
+    final headerControls = Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        _buildHeader(),
+        const SizedBox(height: 12),
+        _buildCourseCard(vm, isAdmin),
+        if (!vm.isOngoingExam) ...[
+          const SizedBox(height: 8),
+          _buildUpcomingBanner(),
+        ],
+        const SizedBox(height: 10),
+        _buildSearchBar(vm),
+        const SizedBox(height: 10),
+        if (isDk || vm.availableSections.isNotEmpty) ...[
+          _buildSectionPills(vm),
+          const SizedBox(height: 10),
+        ],
+        _buildSummaryCard(vm),
+        const SizedBox(height: 14),
+      ],
+    );
+
+    // 1. SEAT MODE: Static page + pinch-to-zoom / pan
+    if (isSeatMode) {
+      return Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 12),
+        child: Center(
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 420),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                headerControls,
+                Expanded(
+                  child: Container(
+                    width: double.infinity,
+                    decoration: BoxDecoration(
+                      color: Colors.white,
+                      borderRadius: BorderRadius.circular(16),
+                    ),
+                    child: (vm.filteredRecords.isEmpty && !isDk)
+                        ? const Center(
+                            child: Text(
+                              'No students found matching your search.',
+                              textAlign: TextAlign.center,
+                              style: TextStyle(color: AppColors.textMuted),
+                            ),
+                          )
+                        : ClipRRect(
+                            borderRadius: BorderRadius.circular(16),
+                            child: InteractiveViewer(
+                              minScale: 0.5,
+                              maxScale: 4.0,
+                              boundaryMargin: const EdgeInsets.all(60),
+                              constrained: false,
+                              child: Padding(
+                                padding: const EdgeInsets.all(14),
+                                child: AttendanceSeatLayout(
+                                  records: vm.filteredRecords,
+                                  rows: vm.examRows,
+                                  columns: vm.examColumns,
+                                  startSeat: gridStartSeat,
+                                  hallType: vm.hallType,
+                                  aisleAfterRows: vm.aisleAfterRows,
+                                  aisleAfterColumns: vm.aisleAfterColumns,
+                                  canEdit: canEdit,
+                                  onTapRecord: _showAttendanceSheet,
+                                ),
+                              ),
+                            ),
+                          ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      );
+    }
+
+    // 2. LIST MODE: Normal scrollable page
     return SingleChildScrollView(
       padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 12),
       child: Center(
@@ -346,22 +434,7 @@ class _AttendanceRecordViewState extends State<AttendanceRecordView> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              _buildHeader(),
-              const SizedBox(height: 12),
-              _buildCourseCard(vm, isAdmin),
-              if (!vm.isOngoingExam) ...[
-                const SizedBox(height: 8),
-                _buildUpcomingBanner(),
-              ],
-              const SizedBox(height: 10),
-              _buildSearchBar(vm),
-              const SizedBox(height: 10),
-              if (isDk || vm.availableSections.isNotEmpty) ...[
-                _buildSectionPills(vm),
-                const SizedBox(height: 10),
-              ],
-              _buildSummaryCard(vm),
-              const SizedBox(height: 14),
+              headerControls,
               if (vm.filteredRecords.isEmpty && !isDk)
                 Container(
                   width: double.infinity,
@@ -374,26 +447,6 @@ class _AttendanceRecordViewState extends State<AttendanceRecordView> {
                     'No students found matching your search.',
                     textAlign: TextAlign.center,
                     style: TextStyle(color: AppColors.textMuted),
-                  ),
-                )
-              else if (vm.layoutMode == AttendanceLayoutMode.seatLayout)
-                Container(
-                  width: double.infinity,
-                  padding: const EdgeInsets.all(14),
-                  decoration: BoxDecoration(
-                    color: Colors.white,
-                    borderRadius: BorderRadius.circular(16),
-                  ),
-                  child: AttendanceSeatLayout(
-                    records: vm.filteredRecords,
-                    rows: vm.examRows,
-                    columns: vm.examColumns,
-                    startSeat: gridStartSeat,
-                    hallType: vm.hallType,
-                    aisleAfterRows: vm.aisleAfterRows,
-                    aisleAfterColumns: vm.aisleAfterColumns,
-                    canEdit: canEdit,
-                    onTapRecord: _showAttendanceSheet,
                   ),
                 )
               else
@@ -459,7 +512,7 @@ class _AttendanceRecordViewState extends State<AttendanceRecordView> {
                   flex: 4,
                   child: Column(
                     children: [
-                      _buildCourseCard(vm, isAdmin),
+                      _buildCourseCard(vm, isAdmin, showLayoutToggle: false),
                       if (!vm.isOngoingExam) ...[
                         const SizedBox(height: 8),
                         _buildUpcomingBanner(),

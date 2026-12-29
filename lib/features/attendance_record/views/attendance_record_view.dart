@@ -63,7 +63,6 @@ class _AttendanceRecordViewState extends State<AttendanceRecordView> {
 
   void _showAttendanceSheet(AttendanceRecord record) {
     final roleStr = widget.user.role.toLowerCase();
-    // Only non-admins on ongoing exams can edit attendance
     final canEdit = !roleStr.contains('admin') && _viewModel.isOngoingExam;
 
     showModalBottomSheet(
@@ -366,7 +365,6 @@ class _AttendanceRecordViewState extends State<AttendanceRecordView> {
       ],
     );
 
-    // 1. SEAT MODE: Static page (ExamSeatGrid handles pinch, drag, reset & fullscreen)
     if (isSeatMode) {
       return Padding(
         padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 12),
@@ -380,7 +378,6 @@ class _AttendanceRecordViewState extends State<AttendanceRecordView> {
                 Expanded(
                   child: Container(
                     width: double.infinity,
-                    padding: const EdgeInsets.all(14),
                     decoration: BoxDecoration(
                       color: Colors.white,
                       borderRadius: BorderRadius.circular(16),
@@ -393,16 +390,22 @@ class _AttendanceRecordViewState extends State<AttendanceRecordView> {
                               style: TextStyle(color: AppColors.textMuted),
                             ),
                           )
-                        : AttendanceSeatLayout(
-                            records: vm.filteredRecords,
-                            rows: vm.examRows,
-                            columns: vm.examColumns,
-                            startSeat: gridStartSeat,
-                            hallType: vm.hallType,
-                            aisleAfterRows: vm.aisleAfterRows,
-                            aisleAfterColumns: vm.aisleAfterColumns,
-                            canEdit: canEdit,
-                            onTapRecord: _showAttendanceSheet,
+                        : ClipRRect(
+                            borderRadius: BorderRadius.circular(16),
+                            child: SingleChildScrollView(
+                              padding: const EdgeInsets.all(14),
+                              child: AttendanceSeatLayout(
+                                records: vm.filteredRecords,
+                                rows: vm.examRows,
+                                columns: vm.examColumns,
+                                startSeat: gridStartSeat,
+                                hallType: vm.hallType,
+                                aisleAfterRows: vm.aisleAfterRows,
+                                aisleAfterColumns: vm.aisleAfterColumns,
+                                canEdit: canEdit,
+                                onTapRecord: _showAttendanceSheet,
+                              ),
+                            ),
                           ),
                   ),
                 ),
@@ -413,7 +416,6 @@ class _AttendanceRecordViewState extends State<AttendanceRecordView> {
       );
     }
 
-    // 2. LIST MODE: Normal scrollable page
     return SingleChildScrollView(
       padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 12),
       child: Center(

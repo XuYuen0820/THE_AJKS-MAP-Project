@@ -18,7 +18,7 @@ class OcrAttendanceViewModel extends ChangeNotifier {
   OcrAttendanceViewModel(this._ocr, this._attendance);
 
   String _sessionId = '';
-  bool isQrMode = true;
+  bool isQrMode = false;
   bool isProcessing = false;
   bool isConfirming = false;
   String? cameraError;

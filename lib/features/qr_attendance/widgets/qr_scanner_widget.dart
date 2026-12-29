@@ -1,3 +1,4 @@
+// Path: lib/features/qr_attendance/widgets/qr_scanner_widget.dart
 import 'package:flutter/material.dart';
 
 import 'qr_scanner_stub.dart'

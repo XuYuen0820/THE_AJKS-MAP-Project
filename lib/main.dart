@@ -13,9 +13,6 @@ void main() async {
   await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
 
   // Ref: 08_mvvm.md > Discussion #5 (Setup Service Locator before runApp)
-  WidgetsFlutterBinding.ensureInitialized();
-  await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
-
   di.init();
   await di.dependency<AuthService>().configureWebPersistence();
 

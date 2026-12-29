@@ -224,10 +224,8 @@ class CollectionAssignmentViewModel extends ChangeNotifier {
       return 'Only Lead Invigilators can assign collection areas.';
     }
 
-    final minSeat = examInfo?.seatStart ?? 1;
-    final maxSeat = displaySeatEnd > (examInfo?.seatEnd ?? 60)
-        ? displaySeatEnd
-        : (examInfo?.seatEnd ?? 60);
+    final minSeat = hallSeatStart;
+    final maxSeat = hallSeatEnd;
 
     if (seatStart < minSeat || seatEnd > maxSeat || seatStart > seatEnd) {
       return 'Invalid seat range. Please enter seats between $minSeat and $maxSeat.';
@@ -307,10 +305,8 @@ class CollectionAssignmentViewModel extends ChangeNotifier {
       return 'Only Lead Invigilators can edit collection areas.';
     }
 
-    final minSeat = examInfo?.seatStart ?? 1;
-    final maxSeat = displaySeatEnd > (examInfo?.seatEnd ?? 60)
-        ? displaySeatEnd
-        : (examInfo?.seatEnd ?? 60);
+    final minSeat = hallSeatStart;
+    final maxSeat = hallSeatEnd;
 
     if (seatStart < minSeat || seatEnd > maxSeat || seatStart > seatEnd) {
       return 'Invalid seat range. Please enter seats between $minSeat and $maxSeat.';

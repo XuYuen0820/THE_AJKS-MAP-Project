@@ -1,3 +1,4 @@
+// Path: lib/features/qr_attendance/views/qr_attendance_view.dart
 import 'package:flutter/material.dart';
 
 import '../../attendance_record/models/attendance_model.dart';

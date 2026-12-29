@@ -1,3 +1,4 @@
+// Path: lib/features/attendance_record/views/attendance_record_view.dart
 import 'package:flutter/material.dart';
 
 import '../../../core/models/staff_user.dart';
@@ -17,6 +18,7 @@ class AttendanceRecordView extends StatefulWidget {
   final String sectionId;
   final String sectionCode;
   final String courseCode;
+  final AttendanceViewModel viewModel;
   final AttendanceLayoutMode initialMode;
 
   const AttendanceRecordView({
@@ -26,6 +28,7 @@ class AttendanceRecordView extends StatefulWidget {
     required this.sectionId,
     required this.sectionCode,
     required this.courseCode,
+    required this.viewModel,
     this.initialMode = AttendanceLayoutMode.seatLayout,
   });
 
@@ -34,17 +37,15 @@ class AttendanceRecordView extends StatefulWidget {
 }
 
 class _AttendanceRecordViewState extends State<AttendanceRecordView> {
-  late AttendanceViewModel _viewModel;
   final TextEditingController _searchController = TextEditingController();
 
   @override
   void initState() {
     super.initState();
-    _viewModel = AttendanceViewModel();
 
     final isAdmin = widget.user.role.toLowerCase().contains('admin');
 
-    _viewModel.init(
+    widget.viewModel.init(
       sessionId: widget.sessionId,
       sectionId: widget.sectionId,
       sectionCode: widget.sectionCode,
@@ -57,14 +58,31 @@ class _AttendanceRecordViewState extends State<AttendanceRecordView> {
   @override
   void dispose() {
     _searchController.dispose();
-    _viewModel.dispose();
+    widget.viewModel.dispose();
     super.dispose();
+  }
+
+  Future<void> _handleSwipeStatus(
+    AttendanceRecord record,
+    AttendanceStatus newStatus,
+  ) async {
+    final err = await widget.viewModel.setAttendanceStatus(record, newStatus);
+    if (!mounted) return;
+    if (err != null) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(err),
+          backgroundColor: AppColors.errorRed,
+          behavior: SnackBarBehavior.floating,
+        ),
+      );
+    }
   }
 
   void _showAttendanceSheet(AttendanceRecord record) {
     final roleStr = widget.user.role.toLowerCase();
     // Only non-admins on ongoing DK exams can edit attendance
-    final canEdit = !roleStr.contains('admin') && _viewModel.isOngoingExam;
+    final canEdit = !roleStr.contains('admin') && widget.viewModel.isOngoingExam;
 
     showModalBottomSheet(
       context: context,
@@ -72,7 +90,7 @@ class _AttendanceRecordViewState extends State<AttendanceRecordView> {
       backgroundColor: Colors.transparent,
       builder: (_) => AttendanceBottomSheet(
         record: record,
-        viewModel: _viewModel,
+        viewModel: widget.viewModel,
         canEdit: canEdit,
       ),
     );
@@ -385,6 +403,7 @@ class _AttendanceRecordViewState extends State<AttendanceRecordView> {
                   canEdit: canEdit,
                   isAdmin: isAdmin,
                   onTapRecord: _showAttendanceSheet,
+                  onSwipeStatus: _handleSwipeStatus,
                 ),
             ],
           ),
@@ -475,6 +494,7 @@ class _AttendanceRecordViewState extends State<AttendanceRecordView> {
                                   canEdit: canEdit,
                                   isAdmin: isAdmin,
                                   onTapRecord: _showAttendanceSheet,
+                                  onSwipeStatus: _handleSwipeStatus,
                                 ),
                               ),
                       ),
@@ -492,9 +512,9 @@ class _AttendanceRecordViewState extends State<AttendanceRecordView> {
   @override
   Widget build(BuildContext context) {
     return ListenableBuilder(
-      listenable: _viewModel,
+      listenable: widget.viewModel,
       builder: (context, _) {
-        final vm = _viewModel;
+        final vm = widget.viewModel;
         final roleStr = widget.user.role.toLowerCase();
         final isAdmin = roleStr.contains('admin');
         final canEdit = !isAdmin && vm.isOngoingExam;

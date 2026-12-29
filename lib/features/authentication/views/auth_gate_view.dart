@@ -1,10 +1,8 @@
 // Path: lib/features/authentication/views/auth_gate_view.dart
 import 'package:flutter/material.dart';
+
 import '../../../app/dependencies.dart';
 import '../../dashboard/views/dashboard_view.dart';
-import '../../dashboard/views/admin_dashboard_view.dart';
-import '../../dashboard/views/invigilator_dashboard_view.dart';
-import '../../dashboard/views/lead_invigilator_dashboard_view.dart';
 import '../viewmodels/auth_viewmodel.dart';
 import 'login_view.dart';
 

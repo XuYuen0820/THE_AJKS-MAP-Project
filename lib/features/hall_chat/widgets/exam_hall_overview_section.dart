@@ -32,7 +32,7 @@ class ExamHallOverviewSection extends StatelessWidget {
     required this.messageCountStreamBuilder,
     required this.onExamTap,
     this.assignedRangeTextBuilder,
-    this.roleBadgeText, required bool showAllExams, required int refreshToken,
+    this.roleBadgeText,
   });
 
   void _openHallChat(BuildContext context, ExamSessionInfo exam) {

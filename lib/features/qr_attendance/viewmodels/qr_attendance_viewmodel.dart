@@ -1,3 +1,4 @@
+// Path: lib/features/qr_attendance/viewmodels/qr_attendance_viewmodel.dart
 import 'dart:async';
 
 import 'package:flutter/widgets.dart';

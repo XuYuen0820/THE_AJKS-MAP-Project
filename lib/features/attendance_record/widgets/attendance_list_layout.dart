@@ -11,7 +11,7 @@ class AttendanceListLayout extends StatelessWidget {
   final bool isAdmin;
   final Function(AttendanceRecord) onTapRecord;
   final void Function(AttendanceRecord record, AttendanceStatus status)?
-      onSwipeStatus;
+  onSwipeStatus;
 
   const AttendanceListLayout({
     super.key,
@@ -43,10 +43,10 @@ class AttendanceListLayout extends StatelessWidget {
 
   String _formatTime(DateTime? dt) {
     if (dt == null) return '';
-    final hour12 = dt.hour % 12 == 0 ? 12 : dt.hour % 12;
+    final hour = dt.hour > 12 ? dt.hour - 12 : dt.hour;
     final ampm = dt.hour >= 12 ? 'PM' : 'AM';
     final min = dt.minute.toString().padLeft(2, '0');
-    return '$hour12:$min $ampm';
+    return '$hour:$min $ampm';
   }
 
   @override
@@ -55,7 +55,7 @@ class AttendanceListLayout extends StatelessWidget {
       return const Center(
         child: Text(
           'No students found.',
-          style: TextStyle(color: AppColors.textMuted),
+          style: TextStyle(color: Colors.white),
         ),
       );
     }
@@ -125,113 +125,111 @@ class AttendanceListLayout extends StatelessWidget {
           child: GestureDetector(
             onTap: canEdit ? () => onTapRecord(record) : null,
             child: Container(
-              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
-              decoration: BoxDecoration(
-                color: cardBgColor,
-                borderRadius: BorderRadius.circular(12),
-                border: Border.all(
-                  color: isPresent
-                      ? Colors.transparent
-                      : const Color(0xFFE5E7EB),
-                  width: 1.5,
-                ),
-              ),
-              child: Row(
-                children: [
-                  Container(
-                    width: 44,
-                    height: 44,
-                    alignment: Alignment.center,
-                    decoration: BoxDecoration(
-                      color: const Color(0xFF312E81),
-                      borderRadius: BorderRadius.circular(8),
-                    ),
-                    child: Column(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: [
-                        const Text(
-                          'SEAT',
-                          style: TextStyle(
-                            color: Colors.white70,
-                            fontSize: 8,
-                            fontWeight: FontWeight.bold,
-                          ),
-                        ),
-                        Text(
-                          record.rawSeatNumber.toString().padLeft(2, '0'),
-                          style: const TextStyle(
-                            color: Colors.white,
-                            fontWeight: FontWeight.bold,
-                            fontSize: 14,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                  const SizedBox(width: 12),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          record.name.toUpperCase(),
-                          style: TextStyle(
-                            fontSize: 13,
-                            fontWeight: FontWeight.bold,
-                            color: textColor,
-                          ),
-                          overflow: TextOverflow.ellipsis,
-                        ),
-                        const SizedBox(height: 2),
-                        Text(
-                          '${record.matricNumber} | SEC ${record.section} | ${record.phoneNumber}',
-                          style: TextStyle(
-                            fontSize: 10,
-                            color: subtitleColor,
-                            fontWeight: FontWeight.w500,
-                          ),
-                          overflow: TextOverflow.ellipsis,
-                        ),
-                      ],
-                    ),
-                  ),
-                  if (isPresent)
-                    Text(
-                      _formatTime(record.updatedAt),
-                      style: const TextStyle(
-                        fontSize: 11,
-                        fontWeight: FontWeight.bold,
-                        color: Color(0xFF065F46),
-                      ),
-                    )
-                  else ...[
-                    if (!isAdmin)
-                      IconButton(
-                        icon: const Icon(
-                          Icons.chat_bubble_outline,
-                          color: Color(0xFF312E81),
-                          size: 20,
-                        ),
-                        onPressed: record.phoneNumber.isEmpty
-                            ? null
-                            : () => _launchWhatsApp(
-                                record.phoneNumber,
-                                record.name,
-                              ),
-                      ),
-                    const Text(
-                      'ABSENT',
-                      style: TextStyle(
-                        fontSize: 11,
-                        fontWeight: FontWeight.bold,
-                        color: Color(0xFFDC2626),
-                      ),
-                    ),
-                  ],
-                ],
+            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+            decoration: BoxDecoration(
+              color: cardBgColor,
+              borderRadius: BorderRadius.circular(12),
+              border: Border.all(
+                color: isPresent ? Colors.transparent : const Color(0xFFE5E7EB),
+                width: 1.5,
               ),
             ),
+            child: Row(
+              children: [
+                Container(
+                  width: 44,
+                  height: 44,
+                  alignment: Alignment.center,
+                  decoration: BoxDecoration(
+                    color: const Color(0xFF312E81),
+                    borderRadius: BorderRadius.circular(8),
+                  ),
+                  child: Column(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      const Text(
+                        'SEAT',
+                        style: TextStyle(
+                          color: Colors.white70,
+                          fontSize: 8,
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
+                      Text(
+                        record.rawSeatNumber.toString().padLeft(2, '0'),
+                        style: const TextStyle(
+                          color: Colors.white,
+                          fontWeight: FontWeight.bold,
+                          fontSize: 14,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        record.name.toUpperCase(),
+                        style: TextStyle(
+                          fontSize: 13,
+                          fontWeight: FontWeight.bold,
+                          color: textColor,
+                        ),
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                      const SizedBox(height: 2),
+                      Text(
+                        '${record.matricNumber} | SEC ${record.section} | ${record.phoneNumber}',
+                        style: TextStyle(
+                          fontSize: 10,
+                          color: subtitleColor,
+                          fontWeight: FontWeight.w500,
+                        ),
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                    ],
+                  ),
+                ),
+                if (isPresent)
+                  Text(
+                    _formatTime(record.updatedAt),
+                    style: const TextStyle(
+                      fontSize: 11,
+                      fontWeight: FontWeight.bold,
+                      color: Color(0xFF065F46),
+                    ),
+                  )
+                else ...[
+                  if (!isAdmin)
+                    IconButton(
+                      icon: const Icon(
+                        Icons.chat_bubble_outline,
+                        color: Color(0xFF312E81),
+                        size: 20,
+                      ),
+                      onPressed: record.phoneNumber.isEmpty
+                          ? null
+                          : () => _launchWhatsApp(
+                              record.phoneNumber,
+                              record.name,
+                            ),
+                    ),
+                  const Text(
+                    'ABSENT',
+                    style: TextStyle(
+                      fontSize: 11,
+                      fontWeight: FontWeight.bold,
+                      color: Color(0xFFDC2626),
+                    ),
+                  ),
+                ],
+              ],
+            ),
           ),
+        ),
         );
       },
     );

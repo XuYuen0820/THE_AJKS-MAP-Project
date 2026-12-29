@@ -8,12 +8,11 @@ import '../../attendance_record/models/attendance_model.dart';
 import '../../attendance_record/services/attendance_service.dart';
 import '../models/ocr_scan_result.dart';
 import '../services/ocr_attendance_service.dart';
-import '../../attendance_record/services/firebase_attendance_service.dart';
 
 // Ref: 08_mvvm.md > ViewModel & ChangeNotifier | https://docs.flutter.dev/learn/pathway/tutorial/listenable-builder.md
 class OcrAttendanceViewModel extends ChangeNotifier {
   final OcrAttendanceService _ocr;
-  final FirebaseAttendanceService _attendance;
+  final AttendanceService _attendance;
 
   OcrAttendanceViewModel(this._ocr, this._attendance);
 

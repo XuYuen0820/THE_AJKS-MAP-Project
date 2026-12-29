@@ -36,17 +36,4 @@ class StaffUser {
       avatarPath: map['avatarBase64'] ?? map['avatarPath'],
     );
   }
-
-  Map<String, dynamic> toMap() {
-    return {
-      'staffId': staffId,
-      'name': name,
-      'email': email,
-      'role': role,
-      'Faculty': faculty,
-      'isActive': isActive,
-      'lastLoginAt': lastLoginAt,
-      'avatarBase64': avatarPath,
-    };
-  }
 }
